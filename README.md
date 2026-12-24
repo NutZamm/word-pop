@@ -27,7 +27,7 @@
 - `index.html` — entry point ของ Vite
 - `src/App.jsx` — route state และ composition หลักของ React
 - `src/pages/LegacyPages.jsx` — หน้าจอเกมเดิมที่ mount ผ่าน React ระหว่างย้าย
-- `src/components/` — คอมโพเนนต์ React เช่น Floating Glass Navigation
+- `src/components/` — คอมโพเนนต์ React เช่น เมนูหลักแบบปรับตามขนาดหน้าจอ
 - `src/layouts/` — โครงแอป
 - `src/hooks/` — runtime lifecycle และ route synchronization
 - `src/data/routes.js` — metadata และ mapping ของ routes
