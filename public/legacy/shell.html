@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF4D8">
+  <meta name="description" content="Word Pop! เกมฝึกจำคำศัพท์ภาษาอังกฤษพร้อมคำแปลไทยสำหรับเล่นวันละไม่กี่นาที">
+  <title>Word Pop! — เกมล่าคำศัพท์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="home">
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+      <path d="M11 3.5 12.6 8l4.4 1.6-4.4 1.6L11 15.5l-1.6-4.3L5 9.6 9.4 8 11 3.5Z"></path>
+      <path d="m18.5 14 .9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"></path>
+    </symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24">
+      <path d="M12 3c.5 3.5-3 5.2-3 8.8a3.2 3.2 0 0 0 6.2.8c1 1.1 1.5 2.3 1.5 3.4a4.8 4.8 0 0 1-9.5.2C7.2 11.5 12 9.5 12 3Z"></path>
+      <path d="M12 14.2c1.1.8 1.8 1.8 1.8 2.8a1.9 1.9 0 0 1-3.8.1c0-1.1.8-2.1 2-2.9Z"></path>
+    </symbol>
+    <symbol id="i-volume-on" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+      <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+    </symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+      <path d="m16 9 5 5"></path>
+      <path d="m21 9-5 5"></path>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"></path>
+    </symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24">
+      <path d="M7 3v7"></path>
+      <path d="M5 3v4a2 2 0 0 0 4 0V3"></path>
+      <path d="M7 10v11"></path>
+      <path d="M17 3c-2 2-2.5 5-2.5 7.5 0 1.4 1 2.5 2.5 2.5s2.5-1.1 2.5-2.5C19.5 8 19 5 17 3Z"></path>
+      <path d="M17 13v8"></path>
+    </symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24">
+      <path d="M21.5 2.5 9.8 14.2"></path>
+      <path d="m21.5 2.5-6.3 19-4.6-8.8L2 8.2l19.5-5.7Z"></path>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      <path d="M3 12h18"></path>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"></path>
+      <path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"></path>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24">
+      <path d="m12 19-7-7 7-7"></path>
+      <path d="M19 12H5"></path>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="m12 5 7 7-7 7"></path>
+      <path d="M5 12h14"></path>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+    </symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24">
+      <rect x="3" y="6" width="13" height="15" rx="2.5"></rect>
+      <path d="M8 3h11a2 2 0 0 1 2 2v12"></path>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+      <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+      <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+      <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 4.5 4.5L19 7"></path>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 2.6-6.4"></path>
+      <path d="M3 4v5h5"></path>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="m3 11 9-8 9 8"></path>
+      <path d="M5 10v10h14V10"></path>
+      <path d="M10 20v-6h4v6"></path>
+    </symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24">
+      <path d="M6.5 8h11a4.2 4.2 0 0 1 4 5.5l-1.1 3.6a2.2 2.2 0 0 1-3.4 1.1L13.5 16h-3l-3.5 2.2a2.2 2.2 0 0 1-3.4-1.1l-1.1-3.6A4.2 4.2 0 0 1 6.5 8Z"></path>
+      <path d="M7 10.5v5M4.5 13h5"></path>
+      <circle cx="16.2" cy="11.8" r=".7"></circle>
+      <circle cx="18.5" cy="14.2" r=".7"></circle>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"></circle>
+      <path d="M4 21v-1.5A5.5 5.5 0 0 1 9.5 14h5a5.5 5.5 0 0 1 5.5 5.5V21"></path>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M8 21h8M12 17v4"></path>
+      <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"></path>
+      <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"></path>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="m3 3 18 18"></path>
+      <path d="M10.6 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 4"></path>
+      <path d="M6.5 6.5A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9"></path>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="7.3"></circle>
+      <path d="m16.2 16.2 5 5"></path>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path>
+      <circle cx="15" cy="7" r="2"></circle>
+      <circle cx="9" cy="17" r="2"></circle>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"></path>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9" cy="7" r="4"></circle>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </symbol>
+    <symbol id="i-car" viewBox="0 0 24 24">
+      <path d="M5 16v-3l2-4h10l2 4v3"></path>
+      <path d="M3 16h18"></path>
+      <circle cx="7.5" cy="16.5" r="1.8"></circle>
+      <circle cx="16.5" cy="16.5" r="1.8"></circle>
+    </symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24">
+      <path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+      <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+      <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+    </symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24">
+      <path d="m8 3-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0Z"></path>
+    </symbol>
+    <symbol id="i-heart-pulse" viewBox="0 0 24 24">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+      <path d="M3.5 12h4l1.5-3 3 6 1.5-3h5"></path>
+    </symbol>
+    <symbol id="i-school" viewBox="0 0 24 24">
+      <path d="m2 9 10-5 10 5-10 5L2 9Z"></path>
+      <path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path>
+      <path d="M22 9v6"></path>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"></path>
+      <path d="M21 12h-5a2 2 0 0 0 0 4h5v-4Z"></path>
+    </symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+      <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+    </symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="m12 8 3 2-1 3.5h-4L9 10l3-2Z"></path>
+      <path d="m12 3 .5 3.5M4.2 9.5l3.8.5M5.8 18l2.8-2.2M18.2 18l-2.8-2.2M19.8 9.5l-3.8.5M12 21v-3.5"></path>
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+      <path d="M9 21v-4h6v4"></path>
+      <path d="M8 7h1M12 7h1M16 7h1M8 11h1M12 11h1M16 11h1"></path>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+      <path d="M8 3v4M16 3v4M3 10h18"></path>
+      <path d="M8 14h2M14 14h2M8 17h2"></path>
+    </symbol>
+    <symbol id="i-calendar-star" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+      <path d="M8 3v4M16 3v4M3 10h18"></path>
+      <path d="m12 12.6 1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4 1.1-2.3Z"></path>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 21 12Z"></path>
+      <path d="M8.5 11h.01M12 11h.01M15.5 11h.01"></path>
+    </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z"></path>
+      <circle cx="7.5" cy="11" r="1"></circle>
+      <circle cx="10" cy="7.5" r="1"></circle>
+      <circle cx="15" cy="7.5" r="1"></circle>
+      <circle cx="17" cy="11.5" r="1"></circle>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+      <path d="M8 7h8M8 11h6"></path>
+    </symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24">
+      <path d="M9 3h6M10 3v6l-5 8.5A2.3 2.3 0 0 0 7 21h10a2.3 2.3 0 0 0 2-3.5L14 9V3"></path>
+      <path d="M7.5 16h9"></path>
+    </symbol>
+    <symbol id="i-cloud-sun" viewBox="0 0 24 24">
+      <path d="M12 3v2M5.6 5.6 7 7M3 12h2M18 5.6 16.6 7"></path>
+      <circle cx="11" cy="11" r="3"></circle>
+      <path d="M7 20a4 4 0 0 1 .6-8A5.5 5.5 0 0 1 18 13.5 3.5 3.5 0 0 1 18 20H7Z"></path>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18"></path>
+      <path d="M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path>
+    </symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24">
+      <circle cx="9" cy="20" r="1.5"></circle>
+      <circle cx="17" cy="20" r="1.5"></circle>
+      <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"></path>
+    </symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="13" rx="2"></rect>
+      <path d="m8 21 4-3 4 3"></path>
+      <path d="M8 9h8M8 13h5"></path>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+    </symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24">
+      <path d="M12 3v18M7 21h10"></path>
+      <path d="m5 7 7-3 7 3"></path>
+      <path d="M5 7 2 14h6L5 7ZM19 7l-3 7h6l-3-7Z"></path>
+    </symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24">
+      <path d="m3 9 9-5 9 5"></path>
+      <path d="M5 21h14M6 9v9M10 9v9M14 9v9M18 9v9"></path>
+    </symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24">
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"></path>
+      <path d="M9 8h6M9 12h6"></path>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6 3h12v18l-6-4-6 4V3Z"></path>
+    </symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24">
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2"></path>
+      <rect x="3" y="13" width="4" height="6" rx="1.5"></rect>
+      <rect x="17" y="13" width="4" height="6" rx="1.5"></rect>
+    </symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24">
+      <path d="M4 8h14"></path>
+      <path d="m15 5 3 3-3 3"></path>
+      <path d="M20 16H6"></path>
+      <path d="m9 13-3 3 3 3"></path>
+    </symbol>
+    <symbol id="i-bandage" viewBox="0 0 24 24">
+      <g transform="rotate(-45 12 12)">
+        <rect x="3" y="8" width="18" height="8" rx="4"></rect>
+        <path d="M9 8v8M15 8v8"></path>
+        <path d="M11 10.5h.01M13 13.5h.01M13 10.5h.01M11 13.5h.01"></path>
+      </g>
+    </symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24">
+      <path d="M8 3h8l-2 6H10L8 3Z"></path>
+      <circle cx="12" cy="14" r="5"></circle>
+      <path d="m12 11.4.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3.8-1.7Z"></path>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24">
+      <path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3Z"></path>
+      <path d="m13.5 7.5 3 3"></path>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path>
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path>
+      <path d="M12 11v6M9 14h6"></path>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16"></path>
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+      <path d="m6 7 1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"></path>
+      <path d="M10 11v6M14 11v6"></path>
+    </symbol>
+    <symbol id="i-alarm-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="13" r="7"></circle>
+      <path d="M12 9v4l2.5 1.5"></path>
+      <path d="M5 3 2.6 5.4M19 3l2.4 2.4"></path>
+      <path d="m7.5 19.5-1.4 1.6M16.5 19.5l1.4 1.6"></path>
+    </symbol>
+    <symbol id="i-shield-star" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z"></path>
+      <path d="m12 8.2 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 8.2Z"></path>
+    </symbol>
+  </svg>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="app">
+    <section class="screen is-active" id="screen-home" aria-labelledby="home-title">
+      <header class="home-header">
+        <button class="brand" id="brand-home" type="button" aria-label="Word Pop หน้าแรก" title="กลับหน้าแรก">
+          <span class="brand-mark" aria-hidden="true">W<span>!</span></span>
+          <span class="brand-copy">
+            <span class="brand-name">Word Pop!</span>
+            <span class="brand-sub">ล่าคำศัพท์ให้ไว</span>
+          </span>
+        </button>
+        <div class="header-actions">
+          <div class="streak-pill" id="header-streak" title="สตรีคการฝึก: เล่นต่อเนื่อง 0 วัน" aria-label="สตรีคการฝึก: เล่นต่อเนื่อง 0 วัน">
+            <svg class="icon"><use href="#i-flame"></use></svg>
+            <span id="header-streak-count">0</span>
+          </div>
+          <button class="icon-button" id="sound-toggle" type="button" aria-pressed="true" aria-label="ปิดเสียงเอฟเฟกต์" title="เสียงเอฟเฟกต์เปิดอยู่ · แตะเพื่อปิด">
+            <svg class="icon"><use id="sound-icon-use" href="#i-volume-on"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="hero">
+        <p class="date-line" id="today-date">วันนี้</p>
+        <h1 class="hero-title" id="home-title">พร้อมล่าคำใหม่<br><span class="hero-highlight">วันนี้หรือยัง?</span></h1>
+        <p class="hero-copy">เลือกโหมดที่ชอบแล้วเก็บคำศัพท์ให้แม่น ทุกเกมใช้เวลาไม่ถึงห้านาที</p>
+      </div>
+
+      <button class="home-game-entry" id="open-games" type="button" aria-label="เปิดเกมฝึกคำศัพท์">
+        <span class="home-game-entry-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-gamepad"></use></svg>
+        </span>
+        <span class="home-game-entry-copy">
+          <span class="home-game-entry-kicker">ฝึกในแบบที่ชอบ</span>
+          <strong class="home-game-entry-title">เลือกโหมดเกม</strong>
+          <span class="home-game-entry-meta">ล่า • ท่องจำ • จับคู่ • เติมคำ</span>
+        </span>
+        <span class="home-game-entry-go" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </span>
+      </button>
+
+      <section class="daily-challenge-section" id="daily-challenge" aria-label="ท้าทายรายวัน"></section>
+
+      <section class="goal-card" aria-labelledby="goal-title">
+        <div class="goal-ring-wrap">
+          <svg class="goal-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="goal-ring-track" cx="60" cy="60" r="46"></circle>
+            <circle class="goal-ring-progress" id="goal-ring-progress" cx="60" cy="60" r="46"></circle>
+          </svg>
+          <div class="goal-ring-center" aria-hidden="true">
+            <strong id="goal-xp-value">0</strong>
+            <span>XP วันนี้</span>
+          </div>
+        </div>
+        <div class="goal-info">
+          <div class="goal-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+            <span>เป้าหมาย XP วันนี้</span>
+          </div>
+          <h2 class="goal-title" id="goal-title">เริ่มเก็บ XP แรกของวันนี้เลย</h2>
+          <p class="goal-copy" id="goal-copy">เป้าหมายเล็ก ๆ แค่ 100 XP ก็ช่วยให้คำศัพท์ติดหัวได้ทุกวัน</p>
+          <div class="goal-chips">
+            <span class="goal-chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg>
+              <span id="goal-streak-text">เริ่มสตรีควันนี้</span>
+            </span>
+            <span class="goal-chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <span id="goal-mastered-text">แม่นแล้ว 0/60</span>
+            </span>
+          </div>
+        </div>
+        <div class="goal-linear-progress">
+          <div class="goal-progress-label">
+            <span id="goal-progress-copy">0 / 100 XP</span>
+            <span id="goal-progress-percent">0%</span>
+          </div>
+          <div class="goal-progress-track" id="goal-progress-track" role="progressbar" aria-label="ความคืบหน้า XP วันนี้" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 จาก 100 XP">
+            <span class="goal-progress-fill" id="goal-progress-fill"></span>
+          </div>
+        </div>
+        <div class="goal-level" id="goal-level" aria-label="เลเวลผู้เรียน">
+          <div class="goal-level-head">
+            <span class="goal-level-badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield-star"></use></svg>
+              <span id="goal-level-number">เลเวล 1</span>
+            </span>
+            <span class="goal-level-title" id="goal-level-title">มือใหม่</span>
+            <span class="goal-level-remaining" id="goal-level-remaining">อีก 100 XP ขึ้นเลเวล</span>
+          </div>
+          <div class="goal-level-track" id="goal-level-track" role="progressbar" aria-label="ความคืบหน้าสู่เลเวลถัดไป" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 จาก 100 XP สู่เลเวล 2">
+            <span class="goal-level-fill" id="goal-level-fill"></span>
+          </div>
+        </div>
+        <button class="primary-button goal-start-button" id="goal-start-activity" type="button" title="เริ่มโหมดล่าคำศัพท์เพื่อรับ XP">
+          <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+          <span>เริ่มกิจกรรม</span>
+        </button>
+      </section>
+
+      <section class="learn-entry" aria-labelledby="home-learning-title">
+        <div class="learn-entry-main">
+          <span class="learn-entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-school"></use></svg></span>
+          <div class="learn-entry-copy">
+            <span class="learn-entry-kicker">English Learning Modules</span>
+            <h2 class="learn-entry-title" id="home-learning-title">ห้องเรียนภาษาอังกฤษ</h2>
+            <p class="learn-entry-meta">9 หมวดเรียน • จากคำศัพท์ถึงการฟัง • เลือกระดับ A1–C2</p>
+            <span class="learn-entry-progress" id="home-learn-progress">ยังไม่เริ่ม</span>
+          </div>
+        </div>
+        <button class="primary-button learn-entry-button" id="open-learning" type="button" aria-label="เริ่มเรียนภาษาอังกฤษ" title="เปิดห้องเรียนภาษาอังกฤษ">
+          <span>Start Learning</span>
+          <span class="learn-entry-button-thai" aria-hidden="true">เริ่มเรียน</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </section>
+
+      <div class="home-review-area" role="group" aria-label="รายการทบทวนคำศัพท์">
+        <section class="review-section" id="missed-review" aria-label="ทบทวนคำที่พลาด"></section>
+        <section class="review-section" id="due-review" aria-label="ทบทวนที่ถึงกำหนด"></section>
+      </div>
+
+      <section class="weekly-card" aria-labelledby="weekly-title">
+        <div class="weekly-head">
+          <div>
+            <p class="section-kicker">ความต่อเนื่อง</p>
+            <h2 class="weekly-title" id="weekly-title">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+              <span>กิจกรรม 7 วันล่าสุด</span>
+            </h2>
+          </div>
+          <button class="weekly-open-progress" id="open-progress" type="button" aria-label="เปิดปฏิทินความคืบหน้ารายเดือน" title="เปิดปฏิทินความคืบหน้ารายเดือน">
+            <span>ดูปฏิทิน</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+        <p class="weekly-description">XP ที่ได้อยู่เหนือแท่ง • จำนวนรอบฝึกอยู่ใต้วัน</p>
+        <div class="weekly-bars" id="weekly-bars" role="group" aria-label="กิจกรรมการฝึกย้อนหลัง 7 วัน"></div>
+        <p class="weekly-detail" id="weekly-detail" role="status" aria-live="polite">
+          <span class="weekly-detail-day" id="weekly-detail-day">วันนี้</span>
+          <span class="weekly-detail-stat" id="weekly-detail-xp">0 XP</span>
+          <span class="weekly-detail-stat" id="weekly-detail-sessions">ไม่ได้ฝึก</span>
+          <span class="weekly-detail-stat" id="weekly-detail-words">ทบทวน 0 คำ</span>
+        </p>
+      </section>
+
+      <div class="home-discover-area" role="group" aria-label="สำรวจคำศัพท์">
+        <button class="library-entry" id="open-library" type="button" aria-label="เปิดคลังคำศัพท์">
+        <span class="library-entry-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-book"></use></svg>
+        </span>
+        <span class="library-entry-copy">
+          <span class="library-entry-kicker">
+            <span>คลังคำศัพท์</span>
+            <span class="library-entry-count" id="library-entry-count">หลายเรื่อง</span>
+          </span>
+          <span class="library-entry-title">เปิดดูศัพท์ตามเรื่องที่อยากจำ</span>
+          <span class="library-entry-meta">บ้าน ครอบครัว รถยนต์ ทะเล อาหาร และอีกมากมาย</span>
+        </span>
+        <span class="library-entry-go" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </span>
+      </button>
+
+      <section class="daily-card" aria-labelledby="daily-title">
+        <div class="daily-top">
+          <h2 class="daily-label" id="daily-title">
+            <svg class="icon"><use href="#i-sparkles"></use></svg>
+            <span>คำศัพท์วันนี้</span>
+          </h2>
+          <span class="daily-category" id="daily-category">พื้นฐาน</span>
+        </div>
+        <div class="daily-word-row">
+          <p class="daily-word" id="daily-word">curious</p>
+          <button class="icon-button icon-button--blue" id="daily-audio" type="button" aria-label="ฟังเสียงคำศัพท์วันนี้">
+            <svg class="icon"><use href="#i-volume-on"></use></svg>
+          </button>
+        </div>
+        <p class="word-phonetic daily-phonetic" id="daily-phonetic">/ˈkjʊəriəs/</p>
+        <p class="daily-hint" id="daily-hint">ลองเดาความหมายในหัวก่อน แล้วค่อยเปิดดู</p>
+        <div class="daily-reveal" id="daily-reveal" hidden>
+          <p class="daily-meaning" id="daily-meaning"></p>
+          <div class="daily-example">
+            <p id="daily-example-en"></p>
+            <p class="daily-example-th" id="daily-example-th"></p>
+          </div>
+        </div>
+        <button class="text-button" id="daily-toggle" type="button" aria-expanded="false" aria-controls="daily-reveal">
+          <svg class="icon"><use id="daily-toggle-icon" href="#i-eye"></use></svg>
+          <span id="daily-toggle-label">ดูความหมาย</span>
+        </button>
+      </section>
+      </div>
+
+      <footer class="home-footer">
+        <p><svg class="icon"><use href="#i-lock"></use></svg> ความคืบหน้าบันทึกไว้ในเครื่องนี้เท่านั้น</p>
+        <button class="footer-link" id="reset-progress" type="button">ล้างความคืบหน้า</button>
+      </footer>
+    </section>
+
+    <section class="screen games-screen" id="screen-games" aria-labelledby="games-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก" title="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">ฝึกทุกวัน</p>
+          <h1 class="game-title" id="games-title" tabindex="-1">เกมฝึกคำศัพท์</h1>
+        </div>
+        <span class="games-count-pill">
+          <svg class="icon" aria-hidden="true"><use href="#i-gamepad"></use></svg>
+          <span>4 โหมด</span>
+        </span>
+      </header>
+
+      <section class="games-intro" aria-labelledby="games-intro-title">
+        <span class="games-intro-mark" aria-hidden="true">
+          <svg class="icon"><use href="#i-sparkles"></use></svg>
+        </span>
+        <div class="games-intro-copy">
+          <p class="games-intro-kicker">เลือกแล้วเริ่มได้เลย</p>
+          <h2 class="games-intro-title" id="games-intro-title">ฝึกคำศัพท์ในแบบที่ชอบ</h2>
+          <p>เลือกหมวดและระดับคำ แล้วเลือกรูปแบบฝึกที่เหมาะกับเวลาของคุณ</p>
+        </div>
+      </section>
+
+      <section class="games-practice-area" aria-label="ตัวเลือกเกมฝึกคำศัพท์">
+        <section class="category-section" aria-labelledby="category-title">
+          <div class="section-heading">
+            <p class="section-kicker">เลือกสนาม</p>
+            <h2 class="section-title" id="category-title">อยากฝึกคำหมวดไหน?</h2>
+          </div>
+          <div class="category-scroller" id="category-chips" role="group" aria-label="เลือกหมวดคำศัพท์"></div>
+        </section>
+
+        <details class="quiz-settings" id="quiz-settings">
+          <summary class="settings-summary">
+            <span class="settings-summary-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-sliders"></use></svg>
+            </span>
+            <span class="settings-summary-copy">
+              <span class="settings-summary-kicker">ตั้งค่าล่าคำศัพท์</span>
+              <span class="settings-summary-text" id="settings-summary-text">ทั้งหมด • กลาง 12 วิ</span>
+            </span>
+            <span class="settings-chevron" aria-hidden="true">
+              <svg class="icon"><use href="#i-chevron-down"></use></svg>
+            </span>
+          </summary>
+          <div class="settings-body">
+            <p class="settings-status" id="bank-status" role="status" aria-live="polite">กำลังโหลดคลังคำ 3,000+…</p>
+            <fieldset class="settings-group">
+              <legend>ระดับคำศัพท์</legend>
+              <div class="level-chips" id="level-chips" role="group" aria-label="เลือกระดับคำศัพท์"></div>
+            </fieldset>
+            <fieldset class="settings-group">
+              <legend>ความยากและเวลา</legend>
+              <div class="difficulty-grid" id="difficulty-options" role="group" aria-label="เลือกความยากและเวลา"></div>
+            </fieldset>
+            <fieldset class="settings-group">
+              <legend>รอบการเล่น</legend>
+              <div class="quiz-mode-grid" id="quiz-run-mode-options" role="group" aria-label="เลือกรอบการเล่น"></div>
+            </fieldset>
+            <fieldset class="settings-group">
+              <legend>รูปแบบคำถาม</legend>
+              <div class="quiz-mode-grid" id="quiz-mode-options" role="group" aria-label="เลือกรูปแบบคำถาม"></div>
+            </fieldset>
+            <p class="settings-note">ระดับคำมีผลกับทุกโหมด • ความยากและรูปแบบคำถามมีผลกับโหมดล่าคำศัพท์ • นิรันดร์ใช้ได้กับการล่าคำศัพท์ทั่วไป (ท้าทายรายวันยังคง 10 ข้อ)</p>
+          </div>
+        </details>
+
+        <section class="modes-section" aria-labelledby="games-modes-title">
+          <div class="section-heading games-modes-heading">
+            <p class="section-kicker">ลงมือฝึก</p>
+            <h2 class="section-title" id="games-modes-title">เลือกโหมดที่ชอบ</h2>
+          </div>
+          <button class="mode-card mode-quiz" id="start-quiz" type="button">
+            <span class="mode-card-top">
+              <span class="mode-icon"><svg class="icon"><use href="#i-target"></use></svg></span>
+              <span class="mode-badge">10 ข้อ</span>
+            </span>
+            <span class="mode-title">ล่าคำศัพท์</span>
+            <span class="mode-copy">เลือกระดับคำ ความยาก และเวลาได้ก่อนเริ่ม แล้วเลือกความหมายให้ไว</span>
+            <span class="mode-meta">
+              <span><svg class="icon"><use href="#i-clock"></use></svg> จับเวลา <strong class="mode-time-value" id="quiz-mode-time-text">12 วิ</strong></span>
+              <span><svg class="icon"><use href="#i-sparkles"></use></svg> รับ XP</span>
+            </span>
+            <span class="mode-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </button>
+
+          <div class="mode-grid">
+            <button class="mode-card mode-flash" id="start-flash" type="button">
+              <span class="mode-card-top">
+                <span class="mode-icon"><svg class="icon"><use href="#i-cards"></use></svg></span>
+                <span class="mode-badge" id="flash-due-badge">10 ใบ</span>
+              </span>
+              <span class="mode-title">การ์ดท่องจำ</span>
+              <span class="mode-copy">พลิกการ์ด จำความหมาย แล้วผ่านคำที่ยังไม่แม่น</span>
+              <span class="mode-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="mode-card mode-match" id="start-match" type="button">
+              <span class="mode-card-top">
+                <span class="mode-icon"><svg class="icon"><use href="#i-grid"></use></svg></span>
+                <span class="mode-badge">5 คู่</span>
+              </span>
+              <span class="mode-title">จับคู่ศัพท์</span>
+              <span class="mode-copy">จับคู่คำอังกฤษกับความหมายไทยให้ครบโดยพลาดน้อยที่สุด</span>
+              <span class="mode-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+
+            <button class="mode-card mode-sentence" id="start-sentence" type="button">
+              <span class="mode-card-top">
+                <span class="mode-icon"><svg class="icon"><use href="#i-pencil"></use></svg></span>
+                <span class="mode-badge">10 ข้อ</span>
+              </span>
+              <span class="mode-title">เติมคำในประโยค</span>
+              <span class="mode-copy">อ่านประโยคตัวอย่างแล้วเลือกคำอังกฤษที่หายไปให้ถูกต้อง</span>
+              <span class="mode-meta">
+                <span><svg class="icon"><use href="#i-clock"></use></svg> จับเวลา <strong class="mode-time-value" id="sentence-mode-time-text">12 วิ</strong></span>
+                <span><svg class="icon"><use href="#i-sparkles"></use></svg> รับ XP</span>
+              </span>
+              <span class="mode-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            </button>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-learn" aria-labelledby="learn-page-title">
+      <header class="learn-topbar">
+        <button class="icon-button back-button" id="learn-nav-back" type="button" aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker" id="learn-breadcrumb">ฝึกภาษาอังกฤษ</p>
+          <h1 class="game-title" id="learn-page-title" tabindex="-1">ห้องเรียน</h1>
+        </div>
+        <div class="xp-pill learn-xp-pill" aria-label="XP สะสม">
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+          <span id="learn-xp-value">0 XP</span>
+        </div>
+      </header>
+
+      <div class="learn-level-bar" id="learn-level-bar" role="group" aria-label="กรองบทเรียนตามระดับ CEFR"></div>
+
+      <div class="learn-view" id="learn-hub">
+        <section class="learn-hero" aria-labelledby="learn-hero-title">
+          <p class="learn-kicker">เรียนเป็นขั้น ฝึกได้ทุกวัน</p>
+          <h2 id="learn-hero-title">ภาษาอังกฤษทีละเรื่อง<br>ให้เข้าใจและนำไปใช้ได้</h2>
+          <p>เลือกบทเรียนตามระดับ แล้วฝึกด้วยคำศัพท์และตัวอย่างจากคลัง Word Pop</p>
+        </section>
+
+        <section class="learn-profile" aria-labelledby="learn-profile-title">
+          <div class="learn-profile-head">
+            <span class="learn-profile-mark" aria-hidden="true"><svg class="icon"><use href="#i-chart"></use></svg></span>
+            <div>
+              <h2 id="learn-profile-title">ความคืบหน้าของคุณ</h2>
+              <p>บันทึกไว้ในเบราว์เซอร์บนอุปกรณ์นี้</p>
+            </div>
+          </div>
+          <div class="learn-stat-grid">
+            <div class="learn-stat"><strong id="learn-total-xp">0</strong><span>XP สะสม</span></div>
+            <div class="learn-stat"><strong id="learn-overall-accuracy">—</strong><span>ความแม่นยำ</span></div>
+            <div class="learn-stat"><strong id="learn-done-count">0</strong><span>บทเรียนที่ฝึกแล้ว</span></div>
+          </div>
+        </section>
+
+        <section class="learn-weak-section" id="learn-weak-section" aria-labelledby="learn-weak-title" hidden>
+          <div>
+            <p class="section-kicker">ทบทวนตามผลฝึก</p>
+            <h2 id="learn-weak-title">บทเรียนที่ควรฝึกอีกครั้ง</h2>
+            <p id="learn-weak-copy">กลับไปฝึกคำถามที่ยังไม่แม่น</p>
+          </div>
+          <button class="secondary-button" id="learn-review-weak" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-replay"></use></svg><span>ทบทวนจุดที่พลาด</span>
+          </button>
+        </section>
+
+        <section class="learn-achievements-section" aria-labelledby="learn-achievements-title">
+          <div class="learn-section-head">
+            <div><p class="section-kicker">ความสำเร็จ</p><h2 id="learn-achievements-title">เหรียญจากการเรียน</h2></div>
+            <span class="learn-achievement-count" id="learn-achievement-count">0/3</span>
+          </div>
+          <div class="learn-achievements" id="learn-achievements"></div>
+        </section>
+
+        <section class="learn-modules-section" aria-labelledby="learn-modules-title">
+          <div class="learn-section-head">
+            <div><p class="section-kicker">เลือกหัวข้อ</p><h2 id="learn-modules-title">เรียนอะไรดีวันนี้?</h2></div>
+            <span class="learn-module-count">9 หมวด</span>
+          </div>
+          <div class="learn-modules" id="learn-modules"></div>
+        </section>
+      </div>
+
+      <section class="learn-view learn-module-view" id="learn-module-panel" hidden aria-labelledby="learn-module-title">
+        <div class="learn-module-intro">
+          <div class="learn-module-heading-row">
+            <span class="learn-module-icon" id="learn-module-icon" aria-hidden="true"><svg class="icon"><use id="learn-module-icon-use" href="#i-book"></use></svg></span>
+            <div><p class="section-kicker" id="learn-module-kicker">บทเรียน</p><h2 id="learn-module-title"></h2></div>
+          </div>
+          <p class="learn-module-description" id="learn-module-description"></p>
+          <div class="learn-module-progress-row"><span id="learn-module-progress-label"></span><span id="learn-module-progress-percent"></span></div>
+          <div class="progress-track learn-module-track" role="progressbar" id="learn-module-progress" aria-label="ความคืบหน้าของหมวดนี้" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="progress-fill" id="learn-module-progress-fill"></span></div>
+          <button class="primary-button learn-start-button" id="learn-module-start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg><span>เริ่มฝึกหัวข้อนี้</span></button>
+        </div>
+        <div class="learn-module-items" id="learn-module-items"></div>
+        <div class="learn-vocabulary-list" id="learn-vocabulary-list" hidden></div>
+      </section>
+
+      <section class="learn-view learn-lesson-view" id="learn-lesson-panel" hidden aria-labelledby="learn-lesson-title">
+        <article class="learn-lesson-card" id="learn-lesson-content"></article>
+        <button class="primary-button learn-start-button" id="learn-lesson-start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg><span>ฝึกจากบทเรียนนี้</span></button>
+      </section>
+
+      <section class="learn-view learn-practice-view" id="learn-practice-panel" hidden aria-labelledby="learn-question-title">
+        <div class="learn-practice-progress">
+          <div class="progress-info"><span id="learn-question-count">ข้อ 1 จาก 5</span><span id="learn-question-level" class="learn-level-tag">A1</span></div>
+          <div class="progress-track" id="learn-question-progress" role="progressbar" aria-label="ความคืบหน้าการฝึก" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span class="progress-fill" id="learn-question-progress-fill"></span></div>
+        </div>
+        <article class="learn-question-card">
+          <p class="learn-question-kicker" id="learn-question-kicker"></p>
+          <div class="learn-listen-row" id="learn-listen-row" hidden>
+            <button class="learn-audio-button" id="learn-audio-button" type="button" aria-label="ฟังโจทย์ภาษาอังกฤษ"><svg class="icon" aria-hidden="true"><use href="#i-volume-on"></use></svg><span>ฟังอีกครั้ง</span></button>
+            <span>กดฟัง แล้วเลือกคำตอบ</span>
+          </div>
+          <h2 id="learn-question-title" tabindex="-1"></h2>
+          <p class="learn-question-hint" id="learn-question-hint"></p>
+          <div class="learn-answer-mode" id="learn-answer-mode" role="group" aria-label="เลือกรูปแบบการตอบ" hidden>
+            <button type="button" class="learn-mode-choice is-selected" data-learn-answer-mode="choice" aria-pressed="true">เลือกคำตอบ</button>
+            <button type="button" class="learn-mode-choice" data-learn-answer-mode="typed" aria-pressed="false">พิมพ์คำตอบ</button>
+          </div>
+          <div class="learn-options" id="learn-options" role="group" aria-labelledby="learn-question-title"></div>
+          <div class="learn-typed-answer" id="learn-typed-answer" hidden>
+            <label for="learn-answer-input">คำตอบของคุณ</label>
+            <input id="learn-answer-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="learn-answer-help">
+            <p id="learn-answer-help">พิมพ์คำตอบภาษาอังกฤษ ไม่จำเป็นต้องใส่เครื่องหมายวรรคตอน</p>
+          </div>
+          <div class="learn-order-answer" id="learn-order-answer" hidden>
+            <p class="learn-order-label">แตะส่วนของประโยคตามลำดับ</p>
+            <div class="learn-order-built" id="learn-order-built" aria-live="polite"></div>
+            <div class="learn-order-pool" id="learn-order-pool"></div>
+            <button class="text-button" id="learn-order-reset" type="button">ล้างแล้วเริ่มใหม่</button>
+          </div>
+          <button class="primary-button learn-submit-button" id="learn-submit" type="button" hidden>ตรวจคำตอบ</button>
+        </article>
+        <section class="learn-feedback" id="learn-feedback" hidden tabindex="-1" aria-live="polite">
+          <div class="learn-feedback-head"><span class="learn-feedback-mark" id="learn-feedback-mark" aria-hidden="true"><svg class="icon"><use id="learn-feedback-icon" href="#i-check"></use></svg></span><div><h3 id="learn-feedback-title"></h3><p id="learn-feedback-answer"></p></div></div>
+          <div class="learn-feedback-translation" id="learn-feedback-translation" hidden><strong>คำแปล</strong><p id="learn-translation-text"></p></div>
+          <div class="learn-feedback-explanation" id="learn-feedback-explanation"></div>
+          <div class="learn-feedback-vocabulary" id="learn-feedback-vocabulary" hidden></div>
+          <button class="primary-button" id="learn-next" type="button"><span>ข้อต่อไป</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+        </section>
+      </section>
+
+      <section class="learn-view learn-result-view" id="learn-result-panel" hidden aria-labelledby="learn-result-title">
+        <div class="learn-result-card">
+          <span class="learn-result-icon" aria-hidden="true"><svg class="icon"><use href="#i-trophy"></use></svg></span>
+          <p class="section-kicker">สรุปการฝึก</p>
+          <h2 id="learn-result-title">ฝึกเสร็จแล้ว</h2>
+          <p id="learn-result-copy"></p>
+          <div class="learn-result-stats"><div><strong id="learn-result-score">0/0</strong><span>คะแนน</span></div><div><strong id="learn-result-accuracy">0%</strong><span>ความแม่นยำ</span></div><div><strong id="learn-result-xp">+0</strong><span>XP รอบนี้</span></div></div>
+          <div class="learn-result-review" id="learn-result-review" hidden><h3>ข้อที่ควรทบทวน</h3><div id="learn-result-missed"></div></div>
+          <div class="learn-result-actions"><button class="primary-button" id="learn-result-repeat" type="button"><svg class="icon" aria-hidden="true"><use href="#i-replay"></use></svg><span>ฝึกอีกครั้ง</span></button><button class="secondary-button" id="learn-result-module" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>กลับไปยังหมวดเรียน</span></button></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-quiz" aria-labelledby="quiz-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">โหมดเกม</p>
+          <h2 class="game-title" id="quiz-title">ล่าคำศัพท์</h2>
+        </div>
+        <div class="xp-pill" aria-label="XP ที่ได้รอบนี้">
+          <svg class="icon"><use href="#i-sparkles"></use></svg>
+          <span id="quiz-xp-live">+0</span>
+        </div>
+      </header>
+
+      <div class="quiz-progress-row">
+        <div class="progress-info">
+          <span id="quiz-progress-label">ข้อ 1 จาก 10</span>
+          <span class="combo-pill" id="quiz-combo" hidden>
+            <svg class="icon"><use href="#i-flame"></use></svg>
+            <span id="quiz-combo-count">x2</span>
+          </span>
+        </div>
+        <div class="progress-track" id="quiz-progress-track" role="progressbar" aria-label="ความคืบหน้าแบบทดสอบ" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <span class="progress-fill" id="quiz-progress-fill"></span>
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-label">
+          <svg class="icon"><use href="#i-clock"></use></svg>
+          <span id="quiz-time-text">12 วิ</span>
+        </div>
+        <div class="timer-track" id="quiz-timer-track" role="progressbar" aria-label="เวลาที่เหลือ" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12">
+          <span class="timer-fill" id="quiz-timer-fill"></span>
+        </div>
+      </div>
+
+      <article class="question-card" id="quiz-question-card" aria-labelledby="quiz-word">
+        <span class="question-sticker" id="quiz-sticker">คำนี้แปลว่าอะไร?</span>
+        <div class="question-word-row">
+          <h3 class="question-word" id="quiz-word" tabindex="-1">curious</h3>
+          <button class="icon-button icon-button--blue" id="quiz-audio" type="button" aria-label="ฟังเสียงคำนี้">
+            <svg class="icon"><use href="#i-volume-on"></use></svg>
+          </button>
+        </div>
+        <p class="word-phonetic question-phonetic" id="quiz-phonetic">/ˈkjʊəriəs/</p>
+        <button class="question-replay" id="quiz-replay" type="button" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-volume-on"></use></svg>
+          <span>ฟังเสียงอีกครั้ง</span>
+        </button>
+        <span class="question-category" id="quiz-category">พื้นฐาน</span>
+        <span class="question-decoration" aria-hidden="true">?</span>
+      </article>
+
+      <div class="options" id="quiz-options" role="group" aria-labelledby="quiz-word"></div>
+
+      <form class="typed-answer" id="quiz-typed-form" hidden>
+        <label for="quiz-answer-input">คำตอบภาษาอังกฤษ</label>
+        <input id="quiz-answer-input" name="quiz-answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="quiz-answer-help quiz-word">
+        <p class="typed-answer-help" id="quiz-answer-help">พิมพ์คำภาษาอังกฤษตามความหมายบนการ์ด</p>
+        <p class="typed-answer-error" id="quiz-answer-error" role="alert" hidden></p>
+        <p class="typed-answer-hint" id="quiz-hint-text" aria-live="polite" hidden></p>
+        <div class="typed-answer-actions">
+          <button class="ghost-button" id="quiz-hint-button" type="button" aria-expanded="false" aria-controls="quiz-hint-text">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            <span>ขอคำใบ้</span>
+          </button>
+          <button class="primary-button" id="quiz-answer-submit" type="submit">
+            <span>ตรวจคำตอบ</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          </button>
+        </div>
+      </form>
+
+      <section class="feedback-panel" id="quiz-feedback" tabindex="-1" hidden aria-live="polite">
+        <div class="feedback-head">
+          <span class="feedback-icon"><svg class="icon"><use id="quiz-feedback-use" href="#i-check"></use></svg></span>
+          <div>
+            <h3 id="quiz-feedback-title"></h3>
+            <p id="quiz-feedback-sub"></p>
+          </div>
+        </div>
+        <div class="feedback-reveal" id="quiz-feedback-reveal" hidden>
+          <p class="feedback-reveal-label" id="quiz-feedback-reveal-label">คำที่คุณได้ยิน</p>
+          <div class="feedback-reveal-word-row">
+            <strong id="quiz-feedback-word"></strong>
+            <span class="word-phonetic feedback-reveal-phonetic" id="quiz-feedback-phonetic"></span>
+          </div>
+        </div>
+        <div class="feedback-example">
+          <p id="quiz-feedback-example-en"></p>
+          <p id="quiz-feedback-example-th"></p>
+        </div>
+        <button class="feedback-audio" id="quiz-feedback-audio" type="button" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-volume-on"></use></svg>
+          <span>ฟังเสียงประโยค</span>
+        </button>
+        <button class="primary-button" id="quiz-next" type="button">
+          <span id="quiz-next-label">ข้อต่อไป</span>
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-flash" aria-labelledby="flash-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">โหมดเกม</p>
+          <h2 class="game-title" id="flash-title">การ์ดท่องจำ</h2>
+        </div>
+        <div class="xp-pill" aria-label="XP ที่ได้รอบนี้">
+          <svg class="icon"><use href="#i-sparkles"></use></svg>
+          <span id="flash-xp-live">+0</span>
+        </div>
+      </header>
+
+      <div class="quiz-progress-row">
+        <div class="progress-info">
+          <span id="flash-progress-label">ทบทวนแล้ว 0 จาก 10 คำ</span>
+          <span class="combo-pill combo-pill--lime" id="flash-repeat-pill" hidden>
+            <svg class="icon"><use href="#i-replay"></use></svg>
+            <span id="flash-repeat-count">ทวนซ้ำ 0 ครั้ง</span>
+          </span>
+        </div>
+        <div class="progress-track" id="flash-progress-track" role="progressbar" aria-label="ความคืบหน้าการท่องจำ" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <span class="progress-fill progress-fill--pink" id="flash-progress-fill"></span>
+        </div>
+      </div>
+
+      <p class="game-instruction">นึกความหมายในหัวก่อน แล้วแตะการ์ดเพื่อพลิก ถ้ายังไม่แม่น การ์ดจะกลับมาให้ทวนอีกครั้ง</p>
+
+      <div class="flash-stage">
+        <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="พลิกการ์ดคำศัพท์">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="flashcard-tag">ภาษาอังกฤษ</span>
+              <span class="flashcard-dots" id="flash-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <p class="flash-word" id="flash-word">curious</p>
+              <p class="word-phonetic flash-phonetic" id="flash-phonetic">/ˈkjʊəriəs/</p>
+              <p class="flash-category" id="flash-category">พื้นฐาน</p>
+              <p class="flash-hint">แตะเพื่อพลิก</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="flashcard-tag flashcard-tag--back">ความหมาย</span>
+              <p class="flash-meaning" id="flash-meaning">อยากรู้อยากเห็น</p>
+              <div class="flash-example">
+                <p id="flash-example-en"></p>
+                <p id="flash-example-th"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flash-controls">
+        <button class="secondary-button" id="flash-audio" type="button">
+          <svg class="icon"><use href="#i-volume-on"></use></svg>
+          <span>ฟังเสียง</span>
+        </button>
+        <button class="secondary-button favorite-toggle" id="flash-favorite" type="button" aria-pressed="false">
+          <svg class="icon"><use href="#i-bookmark"></use></svg>
+          <span data-favorite-label>บันทึกคำ</span>
+        </button>
+        <button class="secondary-button" id="flash-add-list" type="button">
+          <svg class="icon"><use href="#i-folder-plus"></use></svg>
+          <span>เพิ่มลงรายการ</span>
+        </button>
+        <button class="secondary-button" id="flash-flip" type="button">
+          <svg class="icon"><use href="#i-replay"></use></svg>
+          <span>พลิกการ์ด</span>
+        </button>
+      </div>
+
+      <div class="flash-actions" id="flash-actions" hidden>
+        <button class="answer-button answer-again" id="flash-again" type="button">
+          <svg class="icon"><use href="#i-replay"></use></svg>
+          <span>ยังไม่แม่น</span>
+        </button>
+        <button class="answer-button answer-known" id="flash-known" type="button">
+          <svg class="icon"><use href="#i-check"></use></svg>
+          <span>จำได้</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-match" aria-labelledby="match-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">โหมดเกม</p>
+          <h2 class="game-title" id="match-title">จับคู่ศัพท์</h2>
+        </div>
+        <div class="xp-pill" aria-label="XP ที่ได้รอบนี้">
+          <svg class="icon"><use href="#i-sparkles"></use></svg>
+          <span id="match-xp-live">+0</span>
+        </div>
+      </header>
+
+      <div class="match-status-row">
+        <div class="timer-chip">
+          <svg class="icon"><use href="#i-clock"></use></svg>
+          <span id="match-time">00:00</span>
+        </div>
+        <div class="mistake-chip">
+          <svg class="icon"><use href="#i-x"></use></svg>
+          <span id="match-mistakes">พลาด 0 ครั้ง</span>
+        </div>
+      </div>
+
+      <div class="quiz-progress-row">
+        <div class="progress-info">
+          <span id="match-progress-label">จับคู่แล้ว 0 จาก 5 คู่</span>
+        </div>
+        <div class="progress-track" id="match-progress-track" role="progressbar" aria-label="ความคืบหน้าการจับคู่" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+          <span class="progress-fill progress-fill--lime" id="match-progress-fill"></span>
+        </div>
+      </div>
+
+      <p class="game-instruction">จับคู่คำภาษาอังกฤษกับความหมายไทยให้ครบ <span id="match-pair-total">5</span> คู่ พลาดได้แต่ยิ่งพลาดน้อยยิ่งเก่ง</p>
+
+      <div class="match-grid" id="match-grid" role="group" aria-label="การ์ดจับคู่คำศัพท์"></div>
+    </section>
+
+    <section class="screen" id="screen-result" aria-labelledby="result-screen-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">สรุปรอบนี้</p>
+          <h2 class="game-title" id="result-screen-title">เล่นจบแล้ว</h2>
+        </div>
+        <div class="xp-pill xp-pill--lime" aria-label="XP ที่ได้รอบนี้">
+          <svg class="icon"><use href="#i-sparkles"></use></svg>
+          <span id="result-xp-pill">+0</span>
+        </div>
+      </header>
+
+      <div class="result-card">
+        <div class="result-burst" aria-hidden="true">
+          <span class="result-shape result-shape--one"></span>
+          <span class="result-shape result-shape--two"></span>
+          <span class="result-shape result-shape--three"></span>
+          <span class="result-badge" id="result-badge">
+            <svg class="icon"><use id="result-badge-use" href="#i-trophy"></use></svg>
+          </span>
+        </div>
+        <p class="result-kicker" id="result-kicker">ภารกิจสำเร็จ</p>
+        <h2 class="result-title" id="result-title">สุดยอดนักล่าคำศัพท์!</h2>
+        <p class="result-copy" id="result-copy"></p>
+
+        <div class="goal-complete-banner" id="goal-banner" hidden>
+          <svg class="icon"><use href="#i-check"></use></svg>
+          <span id="goal-banner-text">ครบเป้าหมายวันนี้แล้ว!</span>
+        </div>
+
+        <div class="result-stats" id="result-stats"></div>
+
+        <div class="result-missed" id="result-missed" hidden>
+          <div class="result-section-head">
+            <h3>คำที่ควรทวนอีกครั้ง</h3>
+            <span id="result-missed-count">0 คำ</span>
+          </div>
+          <div class="missed-list" id="result-missed-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="primary-button" id="result-replay" type="button">
+            <svg class="icon"><use href="#i-replay"></use></svg>
+            <span>เล่นอีกครั้ง</span>
+          </button>
+          <button class="secondary-button" id="result-review" type="button" hidden>
+            <svg class="icon"><use href="#i-cards"></use></svg>
+            <span>ทวนคำที่พลาด</span>
+          </button>
+          <button class="secondary-button" id="result-topic-button" type="button" hidden>
+            <svg class="icon"><use href="#i-book"></use></svg>
+            <span id="result-topic-label">กลับไปที่เรื่องนี้</span>
+          </button>
+          <button class="secondary-button" id="result-search-button" type="button" hidden>
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <span>กลับไปที่ผลการค้นหา</span>
+          </button>
+          <button class="ghost-button" id="result-home-button" type="button">
+            <svg class="icon"><use href="#i-home"></use></svg>
+            <span>กลับหน้าแรก</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-library" aria-labelledby="library-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">ห้องสมุดคำศัพท์</p>
+          <h2 class="game-title" id="library-title" tabindex="-1">คลังคำศัพท์</h2>
+        </div>
+        <div class="xp-pill library-total-pill" id="library-total-pill" aria-label="จำนวนคำศัพท์ในคลัง">0 คำ</div>
+      </header>
+
+      <p class="library-intro">เลือกเรื่องที่อยากจำ เปิดเข้าไปดูคำศัพท์พร้อมคำอ่าน ตัวอย่าง และเสียง แล้วเริ่มทวนได้เลย</p>
+
+      <button class="favorites-entry vocabulary-search-entry" id="open-vocabulary-search" type="button" aria-label="ค้นหาคำศัพท์ตามการสะกดภาษาอังกฤษหรือความหมายภาษาไทย">
+        <span class="favorites-entry-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-search"></use></svg>
+        </span>
+        <span class="favorites-entry-copy">
+          <span class="favorites-entry-kicker">ค้นหาจากทั้งคลัง</span>
+          <span class="favorites-entry-title">ค้นหาคำศัพท์</span>
+          <span class="favorites-entry-meta">พิมพ์คำภาษาอังกฤษหรือความหมายภาษาไทย</span>
+        </span>
+        <span class="favorites-entry-go" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </span>
+      </button>
+
+      <button class="favorites-entry" id="open-favorites" type="button" aria-label="เปิดคำที่บันทึกไว้">
+        <span class="favorites-entry-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-bookmark"></use></svg>
+        </span>
+        <span class="favorites-entry-copy">
+          <span class="favorites-entry-kicker">รายการของฉัน</span>
+          <span class="favorites-entry-title">คำที่บันทึกไว้</span>
+          <span class="favorites-entry-meta">ทบทวนคำที่คุณบุ๊กมาร์กไว้อีกครั้ง</span>
+        </span>
+        <span class="favorites-entry-count" id="favorites-entry-count">0 คำ</span>
+        <span class="favorites-entry-go" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </span>
+      </button>
+
+      <button class="favorites-entry lists-entry" id="open-lists" type="button" aria-label="เปิดรายการของฉัน">
+        <span class="favorites-entry-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-folder"></use></svg>
+        </span>
+        <span class="favorites-entry-copy">
+          <span class="favorites-entry-kicker">รายการของฉัน</span>
+          <span class="favorites-entry-title">รายการคำของฉัน</span>
+          <span class="favorites-entry-meta">รวมคำที่อยากทวนไว้เป็นชุดของตัวเอง</span>
+        </span>
+        <span class="favorites-entry-count" id="lists-entry-count">0 รายการ</span>
+        <span class="favorites-entry-go" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </span>
+      </button>
+
+      <div class="library-slider-head">
+        <div>
+          <p class="section-kicker">เลือกเรื่อง</p>
+          <h3 class="library-slider-title">ปัดดูเรื่องทั้งหมด</h3>
+        </div>
+        <div class="library-slider-controls">
+          <button class="icon-button library-arrow" id="library-prev" type="button" aria-label="ดูเรื่องก่อนหน้า">
+            <svg class="icon"><use href="#i-arrow-left"></use></svg>
+          </button>
+          <button class="icon-button library-arrow" id="library-next" type="button" aria-label="ดูเรื่องถัดไป">
+            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="library-swipe-hint" aria-hidden="true">
+        <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        <span>ปัดซ้าย–ขวาเพื่อดูเรื่องอื่น</span>
+        <svg class="icon"><use href="#i-arrow-right"></use></svg>
+      </div>
+
+      <div class="topic-carousel" id="topic-carousel" role="group" aria-label="เรื่องคำศัพท์"></div>
+      <p class="library-status" id="library-status" role="status" aria-live="polite">กำลังโหลดคลังคำ 3,000+…</p>
+
+      <section class="level-board-section" aria-labelledby="level-board-topic">
+        <div class="level-board-head">
+          <div>
+            <p class="section-kicker">คำศัพท์แยกตามระดับ</p>
+            <h3 class="level-board-title" id="level-board-topic">
+              <span id="level-board-topic-name">บ้าน</span>
+              <span class="level-board-count" id="level-board-count">0 คำ</span>
+            </h3>
+          </div>
+          <button class="text-button level-board-open" id="level-board-open" type="button">
+            <span>เปิดหน้าเรื่องนี้</span>
+            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+        <p class="level-board-hint" aria-hidden="true">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+          <span>แนวตั้งคือระดับคำ • ปัดในแต่ละแถวเพื่อดูคำเพิ่ม</span>
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </p>
+        <div class="level-board" id="level-board"></div>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-search" aria-labelledby="vocabulary-search-title">
+      <div class="vocabulary-search-sticky">
+        <header class="game-topbar">
+          <button class="icon-button back-button" type="button" data-go-library aria-label="กลับคลังคำศัพท์">
+            <svg class="icon"><use href="#i-arrow-left"></use></svg>
+          </button>
+          <div class="game-heading">
+            <p class="game-kicker">คลังคำศัพท์</p>
+            <h2 class="game-title" id="vocabulary-search-title" tabindex="-1">ค้นหาคำศัพท์</h2>
+          </div>
+        </header>
+
+        <div class="vocabulary-search-field">
+          <label class="visually-hidden" for="vocabulary-search-input">ค้นหาด้วยคำภาษาอังกฤษหรือความหมายภาษาไทย</label>
+          <svg class="icon vocabulary-search-field-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="vocabulary-search-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="คำภาษาอังกฤษหรือความหมายไทย" aria-controls="vocabulary-search-results">
+          <button class="icon-button vocabulary-search-clear" id="vocabulary-search-clear" type="button" aria-label="ล้างคำค้นหา" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <section class="vocabulary-search-recent" id="vocabulary-search-recent" aria-labelledby="vocabulary-search-recent-title" hidden>
+        <div class="vocabulary-search-recent-head">
+          <h3 class="vocabulary-search-recent-title" id="vocabulary-search-recent-title">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <span>ค้นหาล่าสุด</span>
+          </h3>
+          <button class="vocabulary-search-recent-clear" id="vocabulary-search-recent-clear" type="button" aria-label="ล้างประวัติการค้นหาล่าสุด">ล้างประวัติ</button>
+        </div>
+        <div class="vocabulary-search-recent-list" id="vocabulary-search-recent-list" role="group" aria-label="คำค้นหาล่าสุด"></div>
+      </section>
+
+      <section class="vocabulary-search-filters" id="vocabulary-search-filters" aria-label="ตัวกรองผลการค้นหา">
+        <div class="vocabulary-search-filter-row">
+          <span class="vocabulary-search-filter-label" id="vocabulary-search-level-label">ระดับคำ (CEFR)</span>
+          <div class="vocabulary-search-level-chips" id="vocabulary-search-levels" role="group" aria-labelledby="vocabulary-search-level-label"></div>
+        </div>
+        <div class="vocabulary-search-filter-row vocabulary-search-filter-row--topic">
+          <label class="vocabulary-search-filter-label" for="vocabulary-search-topic">เรื่องในคลังคำ</label>
+          <div class="vocabulary-search-topic-controls">
+            <span class="vocabulary-search-topic-field">
+              <select class="vocabulary-search-topic-select" id="vocabulary-search-topic"></select>
+              <svg class="icon vocabulary-search-topic-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+            </span>
+            <button class="vocabulary-search-reset" id="vocabulary-search-reset-filters" type="button" disabled aria-label="ล้างตัวกรองระดับคำและเรื่อง">
+              <svg class="icon" aria-hidden="true"><use href="#i-replay"></use></svg>
+              <span>ล้างตัวกรอง</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p class="vocabulary-search-count" id="vocabulary-search-count" role="status" aria-live="polite"></p>
+      <div class="vocabulary-search-quickstart-row" id="vocabulary-search-quickstart-row" hidden>
+        <button class="primary-button vocabulary-search-quickstart" id="vocabulary-search-quickstart" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-cards"></use></svg>
+          <span>ทวนผลการค้นหา</span>
+        </button>
+        <button class="secondary-button vocabulary-search-quiz-quickstart" id="vocabulary-search-quiz-quickstart" type="button" aria-label="ล่าคำศัพท์จากผลการค้นหา">
+          <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+          <span>ล่าคำศัพท์</span>
+        </button>
+      </div>
+      <div class="vocabulary-search-loading" id="vocabulary-search-loading" aria-hidden="true" hidden>
+        <span class="vocabulary-search-spinner" aria-hidden="true"></span>
+        <span>กำลังโหลดคลังคำศัพท์…</span>
+      </div>
+      <div class="favorites-list vocabulary-search-results" id="vocabulary-search-results" aria-live="off" aria-busy="false"></div>
+      <button class="secondary-button topic-load-more vocabulary-search-load-more" id="vocabulary-search-load-more" type="button" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        <span>แสดงคำเพิ่ม</span>
+      </button>
+      <div class="favorites-empty vocabulary-search-empty" id="vocabulary-search-empty" hidden>
+        <span class="favorites-empty-art" aria-hidden="true">
+          <svg class="icon"><use href="#i-search"></use></svg>
+        </span>
+        <h3 id="vocabulary-search-empty-title">เริ่มค้นหาคำศัพท์</h3>
+        <p id="vocabulary-search-empty-copy">พิมพ์คำภาษาอังกฤษหรือความหมายภาษาไทยเพื่อค้นหาจากทั้งคลัง</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-word" aria-labelledby="word-detail-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" id="word-detail-back" type="button" aria-label="กลับไปผลการค้นหา">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">คลังคำศัพท์</p>
+          <h2 class="game-title" id="word-detail-title" tabindex="-1">รายละเอียดคำศัพท์</h2>
+        </div>
+      </header>
+
+      <article class="word-detail-card" id="word-detail-content" aria-live="polite"></article>
+    </section>
+
+    <section class="screen" id="screen-topic" aria-labelledby="topic-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-library aria-label="กลับคลังคำศัพท์">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">คำศัพท์ในเรื่อง</p>
+          <h2 class="game-title" id="topic-title" tabindex="-1">บ้าน</h2>
+        </div>
+        <div class="xp-pill" id="topic-count-pill" aria-label="จำนวนคำในเรื่อง">0 คำ</div>
+      </header>
+
+      <section class="topic-hero" aria-labelledby="topic-hero-title">
+        <div class="topic-hero-top">
+          <span class="topic-hero-icon tone-blue" id="topic-hero-icon" aria-hidden="true">
+            <svg class="icon"><use id="topic-hero-use" href="#i-home"></use></svg>
+          </span>
+          <div class="topic-hero-copy">
+            <p class="topic-hero-kicker">เรื่องที่เลือก</p>
+            <div class="topic-hero-title-row">
+              <h3 class="topic-hero-title" id="topic-hero-title">บ้าน</h3>
+              <span class="topic-mastery-badge" id="topic-mastery-badge" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-medal"></use></svg>
+                <span>ป้ายความเชี่ยวชาญ</span>
+              </span>
+            </div>
+            <p class="topic-hero-meta" id="topic-hero-meta">0 คำ • แม่นแล้ว 0 คำ</p>
+            <p class="topic-badge-progress" id="topic-badge-progress" hidden></p>
+          </div>
+        </div>
+        <div class="topic-hero-progress">
+          <div class="topic-hero-progress-head">
+            <span>ความคืบหน้าในเรื่องนี้</span>
+            <strong id="topic-hero-percent">0%</strong>
+          </div>
+          <div class="progress-track topic-hero-track" aria-hidden="true">
+            <span class="progress-fill" id="topic-hero-fill"></span>
+          </div>
+        </div>
+        <div class="topic-quickstart" role="group" aria-labelledby="topic-quickstart-title">
+          <p class="topic-quickstart-title" id="topic-quickstart-title">เริ่มฝึกจากเรื่องนี้</p>
+          <div class="topic-quickstart-grid">
+            <button class="topic-quickstart-button topic-quickstart-flash" id="topic-start-flash" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-cards"></use></svg>
+              <span>การ์ดท่องจำ</span>
+            </button>
+            <button class="topic-quickstart-button topic-quickstart-quiz" id="topic-start-quiz" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+              <span>ล่าคำศัพท์</span>
+            </button>
+            <button class="topic-quickstart-button topic-quickstart-match" id="topic-start-match" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+              <span>จับคู่ศัพท์</span>
+            </button>
+          </div>
+          <p class="topic-study-note" id="topic-study-note">เริ่มจาก 10 คำที่ยังไม่แม่นก่อน</p>
+        </div>
+      </section>
+
+      <div class="topic-list-head">
+        <h3>คำศัพท์ในเรื่องนี้</h3>
+        <span id="topic-list-count">0 คำ</span>
+      </div>
+
+      <div class="topic-filters" id="topic-filters" role="group" aria-label="กรองคำศัพท์ในเรื่องนี้">
+        <button class="topic-filter is-selected" type="button" data-topic-filter="all" aria-pressed="true">
+          <span>ทั้งหมด</span>
+          <span class="topic-filter-count">0</span>
+        </button>
+        <button class="topic-filter" type="button" data-topic-filter="unseen" aria-pressed="false">
+          <span>ยังไม่แม่น</span>
+          <span class="topic-filter-count">0</span>
+        </button>
+        <button class="topic-filter" type="button" data-topic-filter="known" aria-pressed="false">
+          <span>จำได้แล้ว</span>
+          <span class="topic-filter-count">0</span>
+        </button>
+      </div>
+      <p class="topic-flip-hint">แตะการ์ดเพื่อพลิกดูความหมาย แล้วเลือกว่าจำได้หรือยังไม่แม่น</p>
+
+      <div class="topic-word-list" id="topic-word-list"></div>
+
+      <button class="secondary-button topic-load-more" id="topic-load-more" type="button" hidden>
+        <svg class="icon"><use href="#i-chevron-down"></use></svg>
+        <span>แสดงคำเพิ่ม</span>
+      </button>
+      <p class="topic-list-end" id="topic-list-end" hidden></p>
+    </section>
+
+    <section class="screen" id="screen-favorites" aria-labelledby="favorites-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-library aria-label="กลับคลังคำศัพท์">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">ทบทวนคำที่บันทึกไว้</p>
+          <h2 class="game-title" id="favorites-title" tabindex="-1">คำที่บันทึกไว้</h2>
+        </div>
+        <div class="xp-pill" id="favorites-count-pill" aria-label="จำนวนคำที่บันทึกไว้">0 คำ</div>
+      </header>
+
+      <section class="favorites-quickstart" id="favorites-quickstart" aria-labelledby="favorites-quickstart-title" hidden>
+        <p class="favorites-quickstart-title" id="favorites-quickstart-title">เริ่มทวนคำที่บันทึกไว้</p>
+        <div class="favorites-quickstart-row">
+          <button class="primary-button" id="favorites-start-flash" type="button">
+            <svg class="icon"><use href="#i-cards"></use></svg>
+            <span>การ์ดท่องจำ</span>
+          </button>
+          <button class="secondary-button" id="favorites-start-quiz" type="button">
+            <svg class="icon"><use href="#i-target"></use></svg>
+            <span>ล่าคำศัพท์</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="favorites-list" id="favorites-list"></div>
+
+      <div class="favorites-empty" id="favorites-empty" hidden>
+        <span class="favorites-empty-art" aria-hidden="true">
+          <svg class="icon"><use href="#i-bookmark"></use></svg>
+        </span>
+        <h3>ยังไม่มีคำที่บันทึกไว้</h3>
+        <p>แตะไอคอนบุ๊กมาร์กที่การ์ดคำศัพท์ การ์ดท่องจำ หรือหน้าสรุปผล แล้วคำที่ชอบจะมารวมอยู่ที่นี่</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-lists" aria-labelledby="lists-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" id="lists-back" type="button" aria-label="กลับคลังคำศัพท์">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker" id="lists-kicker">รวมคำของฉันไว้เป็นรายการ</p>
+          <h2 class="game-title" id="lists-title" tabindex="-1">รายการของฉัน</h2>
+        </div>
+        <div class="xp-pill" id="lists-count-pill" aria-label="จำนวนรายการ">0 รายการ</div>
+      </header>
+
+      <div id="lists-grid-view">
+        <p class="lists-intro">สร้างรายการคำของคุณเอง แล้วเพิ่มคำจากหน้าคำศัพท์ การ์ดท่องจำ คำที่บันทึกไว้ หรือหน้าสรุปผล</p>
+        <button class="primary-button lists-create-button" id="lists-create-button" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span>สร้างรายการใหม่</span>
+        </button>
+
+        <div class="lists-grid" id="lists-grid"></div>
+
+        <div class="favorites-empty lists-empty" id="lists-empty" hidden>
+          <span class="favorites-empty-art lists-empty-art" aria-hidden="true">
+            <svg class="icon"><use href="#i-folder"></use></svg>
+          </span>
+          <h3>ยังไม่มีรายการของตัวเอง</h3>
+          <p>กดสร้างรายการใหม่ แล้วค่อยเพิ่มคำจากหน้าคำศัพท์ การ์ดท่องจำ คำที่บันทึกไว้ หรือหน้าสรุปผล</p>
+        </div>
+      </div>
+
+      <div id="list-detail-view" hidden>
+        <section class="list-detail-actions" aria-label="จัดการรายการ">
+          <button class="secondary-button list-action-button" id="list-rename-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+            <span>เปลี่ยนชื่อ</span>
+          </button>
+          <button class="ghost-button list-action-button list-delete-button" id="list-delete-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+            <span>ลบรายการ</span>
+          </button>
+        </section>
+
+        <section class="favorites-quickstart" id="list-quickstart" aria-labelledby="list-quickstart-title" hidden>
+          <p class="favorites-quickstart-title" id="list-quickstart-title">เริ่มทวนรายการนี้</p>
+          <div class="favorites-quickstart-row">
+            <button class="primary-button" id="list-start-flash" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-cards"></use></svg>
+              <span>การ์ดท่องจำ</span>
+            </button>
+            <button class="secondary-button" id="list-start-quiz" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+              <span>ล่าคำศัพท์</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="favorites-list" id="list-word-list"></div>
+
+        <div class="favorites-empty list-empty" id="list-empty" hidden>
+          <span class="favorites-empty-art list-empty-art" aria-hidden="true">
+            <svg class="icon"><use href="#i-folder"></use></svg>
+          </span>
+          <h3>ยังไม่มีคำในรายการนี้</h3>
+          <p>เพิ่มคำได้จากหน้าคำศัพท์ การ์ดท่องจำ คำที่บันทึกไว้ หรือหน้าสรุปผล</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-progress" aria-labelledby="progress-title">
+      <header class="game-topbar">
+        <button class="icon-button back-button" type="button" data-go-home aria-label="กลับหน้าแรก">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="game-heading">
+          <p class="game-kicker">กิจกรรมการเรียนรู้</p>
+          <h2 class="game-title" id="progress-title" tabindex="-1">ความคืบหน้า</h2>
+        </div>
+        <span class="progress-topbar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <div class="progress-month-switcher" aria-label="เลือกเดือน">
+        <button class="icon-button progress-month-button" id="progress-month-prev" type="button" aria-label="เดือนก่อนหน้า">
+          <svg class="icon"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <p class="progress-month-title" id="progress-month-label" aria-live="polite"></p>
+        <button class="icon-button progress-month-button" id="progress-month-next" type="button" aria-label="เดือนถัดไป">
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+
+      <section class="progress-calendar-card" aria-labelledby="progress-calendar-title">
+        <div class="progress-calendar-head">
+          <h3 class="progress-calendar-title" id="progress-calendar-title">กิจกรรมรายวัน</h3>
+          <span class="progress-badge-total">
+            <svg class="icon" aria-hidden="true"><use href="#i-medal"></use></svg>
+            <span id="progress-badge-total" aria-label="ป้ายหัวข้อที่ได้รับทั้งหมด">0 ป้ายหัวข้อ</span>
+          </span>
+        </div>
+        <div class="progress-weekdays" aria-hidden="true">
+          <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+        </div>
+        <div class="progress-calendar-grid" id="progress-calendar-grid" role="group" aria-label="วันในเดือน"></div>
+        <div class="progress-legend" aria-label="ระดับ XP ต่อวัน">
+          <span class="progress-legend-item"><i class="progress-swatch" data-level="0" aria-hidden="true"></i><span>ไม่มี</span></span>
+          <span class="progress-legend-item"><i class="progress-swatch" data-level="1" aria-hidden="true"></i><span>น้อย</span></span>
+          <span class="progress-legend-item"><i class="progress-swatch" data-level="2" aria-hidden="true"></i><span>กลาง</span></span>
+          <span class="progress-legend-item"><i class="progress-swatch" data-level="3" aria-hidden="true"></i><span>มาก</span></span>
+          <span class="progress-legend-item progress-legend-badge"><svg class="icon" aria-hidden="true"><use href="#i-medal"></use></svg><span>ได้ป้าย</span></span>
+        </div>
+      </section>
+
+      <section class="progress-summary" aria-labelledby="progress-summary-title">
+        <h3 class="progress-summary-title" id="progress-summary-title">สรุปประจำเดือน</h3>
+        <div class="progress-summary-grid">
+          <div class="progress-summary-stat progress-summary-stat--xp">
+            <span class="progress-summary-value" id="progress-total-xp">0</span>
+            <span class="progress-summary-label">XP ที่ได้</span>
+          </div>
+          <div class="progress-summary-stat progress-summary-stat--sessions">
+            <span class="progress-summary-value" id="progress-total-sessions">0</span>
+            <span class="progress-summary-label">รอบที่เล่น</span>
+          </div>
+          <div class="progress-summary-stat progress-summary-stat--words">
+            <span class="progress-summary-value" id="progress-total-words">0</span>
+            <span class="progress-summary-label">คำที่ทบทวน</span>
+          </div>
+          <div class="progress-summary-stat progress-summary-stat--days">
+            <span class="progress-summary-value" id="progress-total-days">0</span>
+            <span class="progress-summary-label">วันที่ฝึก</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="progress-detail-card" aria-labelledby="progress-detail-heading">
+        <h3 class="progress-detail-heading" id="progress-detail-heading">สรุปวันที่เลือก</h3>
+        <p class="weekly-detail progress-detail" role="status" aria-live="polite">
+          <span class="weekly-detail-day" id="progress-detail-day">วันนี้</span>
+          <span class="weekly-detail-stat" id="progress-detail-xp">0 XP</span>
+          <span class="weekly-detail-stat" id="progress-detail-sessions">0 รอบ</span>
+          <span class="weekly-detail-stat" id="progress-detail-words">ทบทวน 0 คำ</span>
+        </p>
+      </section>
+
+      <section class="progress-goal-card" aria-labelledby="progress-goal-title">
+        <div class="progress-goal-head">
+          <span class="progress-goal-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-target"></use></svg>
+          </span>
+          <div class="progress-goal-head-copy">
+            <h3 class="progress-goal-title" id="progress-goal-title">เป้าหมาย XP รายวัน</h3>
+            <p class="progress-goal-copy" id="progress-goal-copy">เป้าหมายปัจจุบัน 100 XP ต่อวัน</p>
+          </div>
+        </div>
+        <div class="progress-goal-options" id="progress-goal-options" role="group" aria-label="เลือกเป้าหมาย XP รายวัน">
+          <button class="progress-goal-option" type="button" data-daily-goal="50" aria-pressed="false">50 XP</button>
+          <button class="progress-goal-option" type="button" data-daily-goal="100" aria-pressed="false">100 XP</button>
+          <button class="progress-goal-option" type="button" data-daily-goal="150" aria-pressed="false">150 XP</button>
+          <button class="progress-goal-option" type="button" data-daily-goal="200" aria-pressed="false">200 XP</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="floating-nav" id="floating-nav" aria-label="เมนูหลัก">
+    <span class="floating-nav-indicator" aria-hidden="true"></span>
+    <button class="floating-nav-button" type="button" data-nav-target="home" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+      <span>หน้าแรก</span>
+    </button>
+    <button class="floating-nav-button" type="button" data-nav-target="learn">
+      <svg class="icon" aria-hidden="true"><use href="#i-school"></use></svg>
+      <span>เรียน</span>
+    </button>
+    <button class="floating-nav-button" type="button" data-nav-target="games">
+      <svg class="icon" aria-hidden="true"><use href="#i-gamepad"></use></svg>
+      <span>เกม</span>
+    </button>
+    <button class="floating-nav-button" type="button" data-nav-target="collection">
+      <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+      <span>คลัง</span>
+    </button>
+    <button class="floating-nav-button" type="button" data-nav-target="profile">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+      <span>โปรไฟล์</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="reset-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-describedby="reset-modal-copy">
+      <span class="modal-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-replay"></use></svg>
+      </span>
+      <h2 id="reset-modal-title">ล้างความคืบหน้าทั้งหมด?</h2>
+      <p id="reset-modal-copy">XP สตรีค และระดับความจำจะกลับไปเริ่มที่ศูนย์ โดยเสียงกับตัวเลือกเกมยังอยู่เหมือนเดิม</p>
+      <div class="modal-actions">
+        <button class="secondary-button" id="reset-cancel" type="button">ยกเลิก</button>
+        <button class="danger-button" id="reset-confirm" type="button">ล้างข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="start-confirm-modal" hidden>
+    <div class="modal-card start-confirm-card" role="dialog" aria-modal="true" aria-labelledby="start-confirm-title" aria-describedby="start-confirm-copy">
+      <div class="start-confirm-head">
+        <span class="start-confirm-icon" aria-hidden="true">
+          <svg class="icon"><use id="start-confirm-icon-use" href="#i-target"></use></svg>
+        </span>
+        <div class="start-confirm-head-copy">
+          <p class="start-confirm-kicker">ตรวจสอบก่อนเริ่ม</p>
+          <h2 id="start-confirm-title">ยืนยันก่อนเริ่มเกม?</h2>
+        </div>
+      </div>
+      <p class="start-confirm-copy" id="start-confirm-copy">ตรวจสอบหมวด ระดับคำ และความยากของรอบนี้ แล้วกดยืนยันเพื่อเริ่มได้เลย</p>
+      <dl class="start-confirm-summary" id="start-confirm-summary"></dl>
+      <div class="start-confirm-note" id="start-confirm-note" hidden></div>
+      <div class="modal-actions start-confirm-actions">
+        <button class="secondary-button" id="start-confirm-cancel" type="button">ยกเลิก</button>
+        <button class="primary-button" id="start-confirm-accept" type="button">
+          <svg class="icon"><use href="#i-check"></use></svg>
+          <span id="start-confirm-accept-label">ยืนยัน เริ่มเกม</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="list-picker-modal" hidden>
+    <div class="modal-card list-modal-card" role="dialog" aria-modal="true" aria-labelledby="list-picker-title" aria-describedby="list-picker-copy">
+      <span class="modal-icon list-modal-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-folder-plus"></use></svg>
+      </span>
+      <h2 id="list-picker-title">เพิ่มคำลงรายการ</h2>
+      <p id="list-picker-copy">เลือกได้หลายรายการ หรือสร้างรายการใหม่ให้คำนี้</p>
+      <div class="list-picker-options" id="list-picker-options" role="group" aria-label="รายการของฉัน"></div>
+      <div class="list-picker-create">
+        <label class="visually-hidden" for="list-picker-new-input">ชื่อรายการใหม่</label>
+        <input class="list-name-input" id="list-picker-new-input" type="text" maxlength="40" placeholder="ชื่อรายการใหม่" autocomplete="off" enterkeyhint="done">
+        <button class="secondary-button list-picker-create-button" id="list-picker-new-create" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span>สร้างและเพิ่ม</span>
+        </button>
+      </div>
+      <div class="modal-actions list-modal-actions">
+        <button class="primary-button" id="list-picker-done" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span>เสร็จสิ้น</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="list-name-modal" hidden>
+    <div class="modal-card list-modal-card" role="dialog" aria-modal="true" aria-labelledby="list-name-title" aria-describedby="list-name-copy">
+      <span class="modal-icon list-modal-icon" aria-hidden="true">
+        <svg class="icon"><use id="list-name-icon-use" href="#i-folder-plus"></use></svg>
+      </span>
+      <h2 id="list-name-title">สร้างรายการใหม่</h2>
+      <p id="list-name-copy">ตั้งชื่อสั้น ๆ ที่ทำให้รู้ว่าอยากเก็บคำแบบไหนไว้ในรายการนี้</p>
+      <label class="visually-hidden" for="list-name-input">ชื่อรายการ</label>
+      <input class="list-name-input" id="list-name-input" type="text" maxlength="40" placeholder="เช่น คำที่ออกสอบ, คำในบทที่ 3" autocomplete="off" enterkeyhint="done">
+      <p class="list-name-error" id="list-name-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="secondary-button" id="list-name-cancel" type="button">ยกเลิก</button>
+        <button class="primary-button" id="list-name-save" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span id="list-name-save-label">สร้างรายการ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="words.js" defer></script>
+  <script src="learning-content.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

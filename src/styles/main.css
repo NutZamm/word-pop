@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "./legacy.css";
+
+#root {
+  min-height: 100dvh;
+}
+
+.legacy-loading,
+.legacy-runtime-error {
+  display: grid;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  text-align: center;
+}
+
+.legacy-loading p,
+.legacy-runtime-error p {
+  margin: 0;
+}
+
+.legacy-loading-mark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--blue);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.legacy-runtime-error h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+}
+
+.legacy-runtime-error button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--yellow);
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 700;
+}
