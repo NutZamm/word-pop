@@ -310,6 +310,16 @@
       <path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z"></path>
       <path d="m12 8.2 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 8.2Z"></path>
     </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4v11"></path>
+      <path d="m7 10 5 5 5-5"></path>
+      <path d="M5 20h14"></path>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16V5"></path>
+      <path d="m7 10 5-5 5 5"></path>
+      <path d="M5 20h14"></path>
+    </symbol>
   </svg>
 
   <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
@@ -421,7 +431,7 @@
           <div class="learn-entry-copy">
             <span class="learn-entry-kicker">English Learning Modules</span>
             <h2 class="learn-entry-title" id="home-learning-title">ห้องเรียนภาษาอังกฤษ</h2>
-            <p class="learn-entry-meta">9 หมวดเรียน • จากคำศัพท์ถึงการฟัง • เลือกระดับ A1–C2</p>
+            <p class="learn-entry-meta">9 หมวดเรียน • แบบทดสอบหมวดละ 10 ข้อ • เลือกระดับ A1–C2</p>
             <span class="learn-entry-progress" id="home-learn-progress">ยังไม่เริ่ม</span>
           </div>
         </div>
@@ -719,7 +729,11 @@
           <p class="learn-module-description" id="learn-module-description"></p>
           <div class="learn-module-progress-row"><span id="learn-module-progress-label"></span><span id="learn-module-progress-percent"></span></div>
           <div class="progress-track learn-module-track" role="progressbar" id="learn-module-progress" aria-label="ความคืบหน้าของหมวดนี้" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="progress-fill" id="learn-module-progress-fill"></span></div>
-          <button class="primary-button learn-start-button" id="learn-module-start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg><span>เริ่มฝึกหัวข้อนี้</span></button>
+          <div class="learn-module-actions">
+            <button class="primary-button learn-start-button" id="learn-module-start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg><span>ฝึกก่อนสอบ · 10 ข้อ</span></button>
+            <button class="secondary-button learn-start-button learn-exam-button" id="learn-module-exam-start" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg><span>ทำแบบทดสอบ 10 ข้อ</span></button>
+          </div>
+          <p class="learn-exam-status" id="learn-module-exam-status" role="status" aria-live="polite">ทำแบบฝึกก่อนสอบให้ครบ 10 ข้อเพื่อเริ่มแบบทดสอบ</p>
         </div>
         <div class="learn-module-items" id="learn-module-items"></div>
         <div class="learn-vocabulary-list" id="learn-vocabulary-list" hidden></div>
@@ -732,8 +746,8 @@
 
       <section class="learn-view learn-practice-view" id="learn-practice-panel" hidden aria-labelledby="learn-question-title">
         <div class="learn-practice-progress">
-          <div class="progress-info"><span id="learn-question-count">ข้อ 1 จาก 5</span><span id="learn-question-level" class="learn-level-tag">A1</span></div>
-          <div class="progress-track" id="learn-question-progress" role="progressbar" aria-label="ความคืบหน้าการฝึก" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span class="progress-fill" id="learn-question-progress-fill"></span></div>
+          <div class="progress-info"><span id="learn-question-count">ข้อ 1 จาก 10</span><span id="learn-question-level" class="learn-level-tag">A1</span></div>
+          <div class="progress-track" id="learn-question-progress" role="progressbar" aria-label="ความคืบหน้าการฝึก" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span class="progress-fill" id="learn-question-progress-fill"></span></div>
         </div>
         <article class="learn-question-card">
           <p class="learn-question-kicker" id="learn-question-kicker"></p>
@@ -759,6 +773,11 @@
             <div class="learn-order-pool" id="learn-order-pool"></div>
             <button class="text-button" id="learn-order-reset" type="button">ล้างแล้วเริ่มใหม่</button>
           </div>
+          <div class="learn-match-answer" id="learn-match-answer" hidden>
+            <p class="learn-order-label" id="learn-match-label">เลือกคำตอบที่สัมพันธ์กับแต่ละคำ</p>
+            <div class="learn-match-list" id="learn-match-list"></div>
+            <button class="text-button" id="learn-match-reset" type="button">ล้างคู่ที่เลือก</button>
+          </div>
           <button class="primary-button learn-submit-button" id="learn-submit" type="button" hidden>ตรวจคำตอบ</button>
         </article>
         <section class="learn-feedback" id="learn-feedback" hidden tabindex="-1" aria-live="polite">
@@ -773,11 +792,11 @@
       <section class="learn-view learn-result-view" id="learn-result-panel" hidden aria-labelledby="learn-result-title">
         <div class="learn-result-card">
           <span class="learn-result-icon" aria-hidden="true"><svg class="icon"><use href="#i-trophy"></use></svg></span>
-          <p class="section-kicker">สรุปการฝึก</p>
+          <p class="section-kicker">สรุปผลการเรียน</p>
           <h2 id="learn-result-title">ฝึกเสร็จแล้ว</h2>
           <p id="learn-result-copy"></p>
           <div class="learn-result-stats"><div><strong id="learn-result-score">0/0</strong><span>คะแนน</span></div><div><strong id="learn-result-accuracy">0%</strong><span>ความแม่นยำ</span></div><div><strong id="learn-result-xp">+0</strong><span>XP รอบนี้</span></div></div>
-          <div class="learn-result-review" id="learn-result-review" hidden><h3>ข้อที่ควรทบทวน</h3><div id="learn-result-missed"></div></div>
+          <div class="learn-result-review" id="learn-result-review" hidden><h3>ข้อที่ควรทบทวน</h3><ul id="learn-result-missed"></ul></div>
           <div class="learn-result-actions"><button class="primary-button" id="learn-result-repeat" type="button"><svg class="icon" aria-hidden="true"><use href="#i-replay"></use></svg><span>ฝึกอีกครั้ง</span></button><button class="secondary-button" id="learn-result-module" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>กลับไปยังหมวดเรียน</span></button></div>
         </div>
       </section>
@@ -1538,6 +1557,10 @@
             <span class="progress-summary-label">วันที่ฝึก</span>
           </div>
         </div>
+        <div class="progress-monthly-accuracy">
+          <span>ความแม่นยำเฉลี่ยรายเดือน</span>
+          <strong id="progress-monthly-accuracy">ไม่มีข้อมูล</strong>
+        </div>
       </section>
 
       <section class="progress-detail-card" aria-labelledby="progress-detail-heading">
@@ -1547,6 +1570,7 @@
           <span class="weekly-detail-stat" id="progress-detail-xp">0 XP</span>
           <span class="weekly-detail-stat" id="progress-detail-sessions">0 รอบ</span>
           <span class="weekly-detail-stat" id="progress-detail-words">ทบทวน 0 คำ</span>
+          <span class="weekly-detail-stat" id="progress-detail-accuracy">ความแม่นยำ ไม่มีข้อมูล</span>
         </p>
       </section>
 
@@ -1566,6 +1590,63 @@
           <button class="progress-goal-option" type="button" data-daily-goal="150" aria-pressed="false">150 XP</button>
           <button class="progress-goal-option" type="button" data-daily-goal="200" aria-pressed="false">200 XP</button>
         </div>
+      </section>
+
+      <section class="progress-backup-card" aria-labelledby="progress-backup-title">
+        <div class="progress-goal-head">
+          <span class="progress-goal-icon progress-backup-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-download"></use></svg>
+          </span>
+          <div class="progress-goal-head-copy">
+            <h3 class="progress-goal-title" id="progress-backup-title">สำรองความคืบหน้า</h3>
+            <p class="progress-goal-copy" id="progress-backup-copy">ส่งออกไฟล์สำรองหรือนำเข้าข้อมูลเดิมเพื่อกู้คืนความคืบหน้า</p>
+          </div>
+        </div>
+        <div class="progress-backup-actions">
+          <button class="secondary-button progress-backup-button" id="backup-export" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+            <span>ส่งออกไฟล์สำรอง</span>
+          </button>
+          <button class="secondary-button progress-backup-button" id="backup-import" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+            <span>นำเข้าข้อมูลสำรอง</span>
+          </button>
+        </div>
+        <input id="backup-file-input" type="file" accept="application/json,.json" hidden>
+      </section>
+
+      <section class="progress-speech-card" aria-labelledby="progress-speech-title">
+        <div class="progress-goal-head">
+          <span class="progress-goal-icon progress-speech-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-volume-on"></use></svg>
+          </span>
+          <div class="progress-goal-head-copy">
+            <h3 class="progress-goal-title" id="progress-speech-title">เสียงอ่านคำศัพท์</h3>
+            <p class="progress-goal-copy">ใช้กับทุกปุ่มฟังเสียงและโหมดฟังเสียง</p>
+          </div>
+        </div>
+        <div class="progress-speech-field">
+          <label class="progress-speech-label" for="progress-speech-voice">เสียงภาษาอังกฤษ</label>
+          <span class="progress-speech-select-wrap">
+            <select class="progress-speech-select" id="progress-speech-voice"></select>
+            <svg class="icon progress-speech-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </span>
+          <p class="progress-speech-hint" id="progress-speech-voice-hint" hidden></p>
+        </div>
+        <div class="progress-speech-field">
+          <span class="progress-speech-label" id="progress-speech-rate-label">ความเร็วเสียง</span>
+          <div class="progress-speech-rates" id="progress-speech-rates" role="group" aria-labelledby="progress-speech-rate-label">
+            <button class="progress-goal-option progress-speech-rate" type="button" data-speech-rate="0.75" aria-pressed="false">0.75×</button>
+            <button class="progress-goal-option progress-speech-rate" type="button" data-speech-rate="0.9" aria-pressed="false">0.9×</button>
+            <button class="progress-goal-option progress-speech-rate" type="button" data-speech-rate="1" aria-pressed="false">1×</button>
+            <button class="progress-goal-option progress-speech-rate" type="button" data-speech-rate="1.1" aria-pressed="false">1.1×</button>
+            <button class="progress-goal-option progress-speech-rate" type="button" data-speech-rate="1.25" aria-pressed="false">1.25×</button>
+          </div>
+        </div>
+        <button class="secondary-button progress-speech-test" id="progress-speech-test" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-volume-on"></use></svg>
+          <span>ทดสอบเสียง</span>
+        </button>
       </section>
     </section>
   </main>
@@ -1604,6 +1685,24 @@
       <div class="modal-actions">
         <button class="secondary-button" id="reset-cancel" type="button">ยกเลิก</button>
         <button class="danger-button" id="reset-confirm" type="button">ล้างข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="restore-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title" aria-describedby="restore-modal-copy">
+      <span class="modal-icon restore-modal-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-upload"></use></svg>
+      </span>
+      <h2 id="restore-modal-title">นำเข้าข้อมูลสำรอง?</h2>
+      <p id="restore-modal-copy">ความคืบหน้าปัจจุบันจะถูกแทนที่ทั้งหมดด้วยข้อมูลจากไฟล์สำรองนี้</p>
+      <dl class="restore-summary" id="restore-summary"></dl>
+      <div class="modal-actions">
+        <button class="secondary-button" id="restore-cancel" type="button">ยกเลิก</button>
+        <button class="primary-button" id="restore-confirm" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span>กู้คืนข้อมูล</span>
+        </button>
       </div>
     </div>
   </div>

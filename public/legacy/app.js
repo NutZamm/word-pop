@@ -24,6 +24,8 @@
   const STORAGE_KEY = "wordpop_state_v1";
   const DAILY_GOAL_OPTIONS = [50, 100, 150, 200];
   const DEFAULT_DAILY_GOAL = 100;
+  const SPEECH_RATES = [0.75, 0.9, 1, 1.1, 1.25];
+  const DEFAULT_SPEECH_RATE = 1;
   const LEARNER_LEVELS = [
     { level: 1, minXp: 0, title: "มือใหม่" },
     { level: 2, minXp: 100, title: "ผู้เริ่มฝึก" },
@@ -37,6 +39,8 @@
     { level: 10, minXp: 5000, title: "ตำนานสูงสุด" }
   ];
   const QUIZ_LENGTH = 10;
+  const LEARNING_QUIZ_LENGTH = 10;
+  const LEARNING_PASS_SCORE = 7;
   const QUIZ_SECONDS = 12;
   const MATCH_PAIRS = 5;
   const FLASH_SESSION_SIZE = 10;
@@ -419,12 +423,21 @@
     progressTotalSessions: $("#progress-total-sessions"),
     progressTotalWords: $("#progress-total-words"),
     progressTotalDays: $("#progress-total-days"),
+    progressMonthlyAccuracy: $("#progress-monthly-accuracy"),
     progressDetailDay: $("#progress-detail-day"),
     progressDetailXp: $("#progress-detail-xp"),
     progressDetailSessions: $("#progress-detail-sessions"),
     progressDetailWords: $("#progress-detail-words"),
+    progressDetailAccuracy: $("#progress-detail-accuracy"),
     progressGoalOptions: $("#progress-goal-options"),
     progressGoalCopy: $("#progress-goal-copy"),
+    progressSpeechVoice: $("#progress-speech-voice"),
+    progressSpeechVoiceHint: $("#progress-speech-voice-hint"),
+    progressSpeechRates: $("#progress-speech-rates"),
+    progressSpeechTest: $("#progress-speech-test"),
+    progressBackupExport: $("#backup-export"),
+    progressBackupImport: $("#backup-import"),
+    progressBackupFile: $("#backup-file-input"),
     categoryChips: $("#category-chips"),
     openLearning: $("#open-learning"),
     homeLearnProgress: $("#home-learn-progress"),
@@ -454,6 +467,8 @@
     learnModuleProgress: $("#learn-module-progress"),
     learnModuleProgressFill: $("#learn-module-progress-fill"),
     learnModuleStart: $("#learn-module-start"),
+    learnModuleExamStart: $("#learn-module-exam-start"),
+    learnModuleExamStatus: $("#learn-module-exam-status"),
     learnModuleItems: $("#learn-module-items"),
     learnVocabularyList: $("#learn-vocabulary-list"),
     learnLessonPanel: $("#learn-lesson-panel"),
@@ -477,6 +492,10 @@
     learnOrderBuilt: $("#learn-order-built"),
     learnOrderPool: $("#learn-order-pool"),
     learnOrderReset: $("#learn-order-reset"),
+    learnMatchAnswer: $("#learn-match-answer"),
+    learnMatchLabel: $("#learn-match-label"),
+    learnMatchList: $("#learn-match-list"),
+    learnMatchReset: $("#learn-match-reset"),
     learnSubmit: $("#learn-submit"),
     learnFeedback: $("#learn-feedback"),
     learnFeedbackMark: $("#learn-feedback-mark"),
@@ -489,6 +508,7 @@
     learnFeedbackVocabulary: $("#learn-feedback-vocabulary"),
     learnNext: $("#learn-next"),
     learnResultPanel: $("#learn-result-panel"),
+    learnResultCard: $(".learn-result-card"),
     learnResultTitle: $("#learn-result-title"),
     learnResultCopy: $("#learn-result-copy"),
     learnResultScore: $("#learn-result-score"),
@@ -614,6 +634,10 @@
     resetModal: $("#reset-modal"),
     resetCancel: $("#reset-cancel"),
     resetConfirm: $("#reset-confirm"),
+    restoreModal: $("#restore-modal"),
+    restoreSummary: $("#restore-summary"),
+    restoreCancel: $("#restore-cancel"),
+    restoreConfirm: $("#restore-confirm"),
     startConfirmModal: $("#start-confirm-modal"),
     startConfirmIconUse: $("#start-confirm-icon-use"),
     startConfirmTitle: $("#start-confirm-title"),
@@ -1261,13 +1285,15 @@
       topicBadgeDates: {},
       soundOn: true,
       dailyGoal: DEFAULT_DAILY_GOAL,
+      speechVoice: "",
+      speechRate: DEFAULT_SPEECH_RATE,
       goalNotifiedDate: null,
       levelFilter: "all",
       difficulty: "medium",
       quizMode: "text",
       quizRunMode: "standard",
       learningLevel: "all",
-      learningProgress: { lessons: {}, achievements: [] }
+      learningProgress: { lessons: {}, modules: {}, achievements: [] }
     };
   }
 
@@ -1283,6 +1309,16 @@
         return base;
       }
 
+      return normalizeSavedState(parsed);
+    } catch (error) {
+      return base;
+    }
+  }
+
+  function normalizeSavedState(parsed) {
+    const base = defaultState();
+
+    try {
       const next = Object.assign({}, base, parsed);
 
       next.xp = Math.max(0, Math.floor(toNumber(next.xp)));
@@ -1311,6 +1347,11 @@
         DAILY_GOAL_OPTIONS.indexOf(savedDailyGoal) !== -1
           ? savedDailyGoal
           : DEFAULT_DAILY_GOAL;
+      next.speechVoice =
+        typeof parsed.speechVoice === "string"
+          ? parsed.speechVoice.trim().slice(0, 200)
+          : "";
+      next.speechRate = normalizeSpeechRate(parsed.speechRate);
       next.levelFilter = LEVEL_IDS.indexOf(next.levelFilter) !== -1
         ? next.levelFilter
         : "all";
@@ -1324,7 +1365,7 @@
       next.learningLevel = LEVEL_IDS.indexOf(parsed.learningLevel) !== -1
         ? parsed.learningLevel
         : "all";
-      next.learningProgress = { lessons: {}, achievements: [] };
+      next.learningProgress = { lessons: {}, modules: {}, achievements: [] };
       const rawLearning = parsed.learningProgress;
       if (rawLearning && typeof rawLearning === "object" && !Array.isArray(rawLearning)) {
         const rawLessons = rawLearning.lessons;
@@ -1345,6 +1386,36 @@
                 lastCorrect: typeof item.lastCorrect === "boolean" ? item.lastCorrect : null
               };
             }
+          });
+        }
+        const validLearnModules = new Set(
+          (LEARN_DATA.modules || []).map((item) => item.id)
+        );
+        const rawModules = rawLearning.modules;
+        if (rawModules && typeof rawModules === "object" && !Array.isArray(rawModules)) {
+          Object.keys(rawModules).forEach((moduleId) => {
+            if (!validLearnModules.has(moduleId)) return;
+            const item = rawModules[moduleId];
+            if (!item || typeof item !== "object" || Array.isArray(item)) return;
+            const scoreValue = (value) =>
+              typeof value === "number" && Number.isFinite(value)
+                ? clamp(Math.floor(value), 0, LEARNING_QUIZ_LENGTH)
+                : null;
+            const lastScore = scoreValue(item.lastScore);
+            const bestScore = scoreValue(item.bestScore);
+            const cleanIds = (value) =>
+              Array.isArray(value)
+                ? Array.from(new Set(value.filter((id) => typeof id === "string" && /^[a-z0-9-]+$/.test(id)).slice(0, 100)))
+                : [];
+            next.learningProgress.modules[moduleId] = {
+              practiceCompleted: item.practiceCompleted === true,
+              attempts: Math.max(0, Math.floor(toNumber(item.attempts))),
+              lastScore: lastScore,
+              bestScore: bestScore,
+              passed: item.passed === true || (bestScore !== null && bestScore >= LEARNING_PASS_SCORE),
+              reviewNeededIds: cleanIds(item.reviewNeededIds),
+              reviewedAfterFail: cleanIds(item.reviewedAfterFail)
+            };
           });
         }
         const validLearnAchievements = new Set(
@@ -1492,12 +1563,36 @@
             Math.floor(toNumber(rawEntry.sessions))
           );
           const words = Math.max(0, Math.floor(toNumber(rawEntry.words)));
-          if (xp > 0 || sessions > 0 || words > 0) {
-            next.dailyHistory[dateValue] = {
-              xp: xp,
-              sessions: sessions,
-              words: words
-            };
+          const hasQuizAnswerCounts =
+            typeof rawEntry.quizCorrect === "number" &&
+            Number.isFinite(rawEntry.quizCorrect) &&
+            typeof rawEntry.quizAttempted === "number" &&
+            Number.isFinite(rawEntry.quizAttempted);
+          const quizAttempted = hasQuizAnswerCounts
+            ? Math.max(0, Math.floor(rawEntry.quizAttempted))
+            : 0;
+          const quizCorrect = hasQuizAnswerCounts
+            ? Math.min(
+                quizAttempted,
+                Math.max(0, Math.floor(rawEntry.quizCorrect))
+              )
+            : 0;
+          const historyEntry = {
+            xp: xp,
+            sessions: sessions,
+            words: words
+          };
+          if (hasQuizAnswerCounts) {
+            historyEntry.quizCorrect = quizCorrect;
+            historyEntry.quizAttempted = quizAttempted;
+          }
+          if (
+            xp > 0 ||
+            sessions > 0 ||
+            words > 0 ||
+            hasQuizAnswerCounts
+          ) {
+            next.dailyHistory[dateValue] = historyEntry;
           }
         });
       }
@@ -2131,6 +2226,45 @@
     return entry;
   }
 
+  function recordDailyQuizAnswers(correctValue, attemptedValue) {
+    const entry = dailyHistoryEntry(todayKey());
+    const previousAttempted = Math.max(
+      0,
+      Math.floor(toNumber(entry.quizAttempted))
+    );
+    const previousCorrect = Math.min(
+      previousAttempted,
+      Math.max(0, Math.floor(toNumber(entry.quizCorrect)))
+    );
+    const attempted = Math.max(0, Math.floor(toNumber(attemptedValue)));
+    const correct = Math.min(
+      attempted,
+      Math.max(0, Math.floor(toNumber(correctValue)))
+    );
+
+    entry.quizAttempted = previousAttempted + attempted;
+    entry.quizCorrect = previousCorrect + correct;
+  }
+
+  function dailyQuizAccuracy(entry) {
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      !Object.prototype.hasOwnProperty.call(entry, "quizCorrect") ||
+      !Object.prototype.hasOwnProperty.call(entry, "quizAttempted")
+    ) {
+      return null;
+    }
+
+    const attempted = Math.max(0, Math.floor(toNumber(entry.quizAttempted)));
+    if (!attempted) return null;
+    const correct = Math.min(
+      attempted,
+      Math.max(0, Math.floor(toNumber(entry.quizCorrect)))
+    );
+    return Math.round((correct / attempted) * 100);
+  }
+
   function recentHistoryDays() {
     const days = [];
     const now = new Date();
@@ -2335,6 +2469,13 @@
           ? Math.max(0, Math.floor(toNumber(entry.sessions)))
           : 0,
         words: entry ? Math.max(0, Math.floor(toNumber(entry.words))) : 0,
+        quizCorrect: entry
+          ? Math.max(0, Math.floor(toNumber(entry.quizCorrect)))
+          : 0,
+        quizAttempted: entry
+          ? Math.max(0, Math.floor(toNumber(entry.quizAttempted)))
+          : 0,
+        quizAccuracy: dailyQuizAccuracy(entry),
         badges: badgeIds,
         isToday: key === todayKey()
       });
@@ -2418,7 +2559,10 @@
             formatNumber(day.sessions) +
             " รอบ, ทบทวน " +
             formatNumber(day.words) +
-            " คำ" +
+            " คำ, ความแม่นยำ " +
+            (day.quizAccuracy === null
+              ? "ไม่มีข้อมูล"
+              : String(day.quizAccuracy) + "%") +
             (badgeNames.length
               ? ", ได้ป้ายหัวข้อ " + badgeNames.join(" และ ")
               : "");
@@ -2468,6 +2612,17 @@
       },
       { xp: 0, sessions: 0, words: 0, activeDays: 0 }
     );
+    const quizTotals = days.reduce(
+      (result, day) => {
+        result.correct += day.quizCorrect;
+        result.attempted += day.quizAttempted;
+        return result;
+      },
+      { correct: 0, attempted: 0 }
+    );
+    const monthlyQuizAccuracy = quizTotals.attempted
+      ? Math.round((quizTotals.correct / quizTotals.attempted) * 100)
+      : null;
 
     if (els.progressTotalXp) {
       els.progressTotalXp.textContent = formatNumber(totals.xp);
@@ -2480,6 +2635,12 @@
     }
     if (els.progressTotalDays) {
       els.progressTotalDays.textContent = formatNumber(totals.activeDays);
+    }
+    if (els.progressMonthlyAccuracy) {
+      els.progressMonthlyAccuracy.textContent =
+        monthlyQuizAccuracy === null
+          ? "ไม่มีข้อมูล"
+          : String(monthlyQuizAccuracy) + "%";
     }
 
     const selectedDay =
@@ -2514,7 +2675,15 @@
       els.progressDetailWords.textContent =
         "ทบทวน " + formatNumber(selectedWords) + " คำ";
     }
+    if (els.progressDetailAccuracy) {
+      els.progressDetailAccuracy.textContent =
+        "ความแม่นยำ " +
+        (selectedDay.quizAccuracy === null
+          ? "ไม่มีข้อมูล"
+          : String(selectedDay.quizAccuracy) + "%");
+    }
     syncDailyGoalUi();
+    syncSpeechSettingsUi();
   }
 
   function syncDailyGoalUi() {
@@ -2785,6 +2954,139 @@
     }
   }
 
+  function normalizeSpeechRate(value) {
+    const rate = Number(value);
+    if (!Number.isFinite(rate)) return DEFAULT_SPEECH_RATE;
+    let closest = SPEECH_RATES[0];
+    let smallestDiff = Infinity;
+    SPEECH_RATES.forEach((option) => {
+      const diff = Math.abs(option - rate);
+      if (diff < smallestDiff) {
+        smallestDiff = diff;
+        closest = option;
+      }
+    });
+    return closest;
+  }
+
+  function speechRateValue() {
+    const rate = Number(state.speechRate);
+    if (!Number.isFinite(rate)) return DEFAULT_SPEECH_RATE;
+    return clamp(rate, SPEECH_RATES[0], SPEECH_RATES[SPEECH_RATES.length - 1]);
+  }
+
+  function formatSpeechRate(rate) {
+    return String(rate) + "×";
+  }
+
+  function speechSynthesisSupported() {
+    return Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  }
+
+  function availableEnglishVoices() {
+    if (!speechSynthesisSupported()) return [];
+    let raw = [];
+    try {
+      raw = window.speechSynthesis.getVoices() || [];
+    } catch (error) {
+      raw = [];
+    }
+    const seen = new Set();
+    const voices = [];
+    Array.from(raw).forEach((voice) => {
+      if (!voice) return;
+      const lang = String(voice.lang || "");
+      if (!/^en(?:[-_]|$)/i.test(lang)) return;
+      const uri = String(voice.voiceURI || voice.name || "").trim();
+      if (!uri || seen.has(uri)) return;
+      seen.add(uri);
+      voices.push({
+        uri: uri,
+        name: String(voice.name || uri).trim(),
+        lang: lang || "en"
+      });
+    });
+    voices.sort(
+      (first, second) =>
+        first.lang.localeCompare(second.lang) ||
+        first.name.localeCompare(second.name)
+    );
+    return voices;
+  }
+
+  function findSelectedSpeechVoice(voices) {
+    const selected =
+      typeof state.speechVoice === "string" ? state.speechVoice : "";
+    if (!selected) return null;
+    for (let index = 0; index < voices.length; index += 1) {
+      const voice = voices[index];
+      if (!voice) continue;
+      const lang = String(voice.lang || "");
+      if (!/^en(?:[-_]|$)/i.test(lang)) continue;
+      const uri = String(voice.voiceURI || voice.name || "").trim();
+      if (uri === selected) return voice;
+    }
+    return null;
+  }
+
+  function renderProgressSpeechVoices() {
+    if (!els.progressSpeechVoice) return;
+    const supported = speechSynthesisSupported();
+    const voices = supported ? availableEnglishVoices() : [];
+    const selected =
+      typeof state.speechVoice === "string" ? state.speechVoice : "";
+    const selectedAvailable = voices.some((voice) => voice.uri === selected);
+
+    let options = '<option value="">เสียงเริ่มต้นของเบราว์เซอร์</option>';
+    voices.forEach((voice) => {
+      options +=
+        '<option value="' +
+        escapeHtml(voice.uri) +
+        '">' +
+        escapeHtml(voice.name + " (" + voice.lang + ")") +
+        "</option>";
+    });
+    if (selected && !selectedAvailable) {
+      options +=
+        '<option value="' +
+        escapeHtml(selected) +
+        '">' +
+        escapeHtml(selected + " (ไม่พร้อมใช้งาน)") +
+        "</option>";
+    }
+
+    els.progressSpeechVoice.innerHTML = options;
+    els.progressSpeechVoice.value = selected ? selected : "";
+    els.progressSpeechVoice.disabled = !supported;
+
+    if (els.progressSpeechVoiceHint) {
+      let hint = "";
+      if (!supported) {
+        hint = "เบราว์เซอร์นี้ไม่รองรับการออกเสียง";
+      } else if (!voices.length) {
+        hint =
+          "ยังไม่พบเสียงภาษาอังกฤษในอุปกรณ์นี้ ระบบจะใช้เสียงเริ่มต้นของเบราว์เซอร์";
+      } else if (selected && !selectedAvailable) {
+        hint =
+          "เสียงที่เลือกไว้ไม่พร้อมใช้งาน ระบบจะใช้เสียงเริ่มต้นของเบราว์เซอร์แทน";
+      }
+      els.progressSpeechVoiceHint.textContent = hint;
+      els.progressSpeechVoiceHint.hidden = !hint;
+    }
+  }
+
+  function syncSpeechSettingsUi() {
+    renderProgressSpeechVoices();
+    const rate = normalizeSpeechRate(state.speechRate);
+    if (els.progressSpeechRates) {
+      $$("[data-speech-rate]", els.progressSpeechRates).forEach((button) => {
+        const selected = Number(button.dataset.speechRate) === rate;
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    }
+  }
+
   function speak(text) {
     if (!text) return;
 
@@ -2801,22 +3103,17 @@
 
       const utterance = new UtteranceClass(String(text));
       utterance.lang = "en-US";
-      utterance.rate = 0.86;
+      utterance.rate = speechRateValue();
       utterance.pitch = 1;
 
       const voices =
         typeof synth.getVoices === "function" ? synth.getVoices() : [];
+      const selectedVoice = findSelectedSpeechVoice(voices);
 
-      const englishVoice =
-        voices.find(
-          (voice) =>
-            /^en[-_]/i.test(voice.lang) &&
-            /samantha|google us english|microsoft|karen|daniel/i.test(
-              voice.name
-            )
-        ) || voices.find((voice) => /^en[-_]/i.test(voice.lang));
-
-      if (englishVoice) utterance.voice = englishVoice;
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+        if (selectedVoice.lang) utterance.lang = selectedVoice.lang;
+      }
 
       synth.speak(utterance);
     } catch (error) {
@@ -2908,6 +3205,8 @@
   let selectedProgressDate = todayKey();
   let dailyWordRevealed = false;
   let resetLastFocus = null;
+  let restoreLastFocus = null;
+  let pendingRestoreState = null;
   let startConfirmAction = null;
   let startConfirmLastFocus = null;
   let currentTopicId = null;
@@ -2992,6 +3291,7 @@
     deck: [],
     index: 0,
     answeredCount: 0,
+    attemptedCount: 0,
     optionCount: 4,
     correct: 0,
     combo: 0,
@@ -4974,6 +5274,58 @@
     };
   }
 
+  function learningModuleProgress(moduleId) {
+    const modules =
+      state.learningProgress && state.learningProgress.modules
+        ? state.learningProgress.modules
+        : {};
+    return modules[moduleId] || {
+      practiceCompleted: false,
+      attempts: 0,
+      lastScore: null,
+      bestScore: null,
+      passed: false,
+      reviewNeededIds: [],
+      reviewedAfterFail: []
+    };
+  }
+
+  function ensureLearningModuleProgress(moduleId) {
+    if (!state.learningProgress || typeof state.learningProgress !== "object") {
+      state.learningProgress = { lessons: {}, modules: {}, achievements: [] };
+    }
+    if (!state.learningProgress.modules || typeof state.learningProgress.modules !== "object") {
+      state.learningProgress.modules = {};
+    }
+    if (!state.learningProgress.modules[moduleId]) {
+      state.learningProgress.modules[moduleId] = learningModuleProgress(moduleId);
+    }
+    const progress = state.learningProgress.modules[moduleId];
+    if (!Array.isArray(progress.reviewNeededIds)) progress.reviewNeededIds = [];
+    if (!Array.isArray(progress.reviewedAfterFail)) progress.reviewedAfterFail = [];
+    return progress;
+  }
+
+  function learningModuleReviewRemaining(moduleId) {
+    const progress = learningModuleProgress(moduleId);
+    const reviewed = new Set(progress.reviewedAfterFail || []);
+    return (progress.reviewNeededIds || []).filter((id) => !reviewed.has(id));
+  }
+
+  function learningModuleExamReady(moduleId) {
+    const progress = learningModuleProgress(moduleId);
+    return progress.practiceCompleted && learningModuleReviewRemaining(moduleId).length === 0;
+  }
+
+  function markLearningLessonReviewed(moduleId, lessonId) {
+    const progress = learningModuleProgress(moduleId);
+    if ((progress.reviewNeededIds || []).indexOf(lessonId) === -1) return;
+    const saved = ensureLearningModuleProgress(moduleId);
+    if (saved.reviewedAfterFail.indexOf(lessonId) !== -1) return;
+    saved.reviewedAfterFail.push(lessonId);
+    saveState();
+  }
+
   function learningAllStats() {
     const lessons =
       state.learningProgress && state.learningProgress.lessons
@@ -5074,7 +5426,7 @@
   function renderLearningHub() {
     const totals = learningAllStats();
     const weak = learningWeakItems();
-    renderLearningHeader("ห้องเรียน", "ฝึกภาษาอังกฤษ • 9 หมวดเรียน");
+    renderLearningHeader("ห้องเรียน", "ฝึกภาษาอังกฤษ • เลือกได้อิสระ 9 หมวด");
     renderLearningLevels();
     if (els.learnTotalXp) els.learnTotalXp.textContent = formatNumber(state.xp);
     if (els.learnOverallAccuracy) {
@@ -5095,18 +5447,33 @@
         const items = learningModuleItems(module.id);
         const completed = items.filter((item) => learningLessonStats(module.id, item.id).completed).length;
         const percent = items.length ? Math.round((completed / items.length) * 100) : 0;
+        const assessment = learningModuleProgress(module.id);
+        const reviewRemaining = learningModuleReviewRemaining(module.id);
+        const recentFail = assessment.lastScore !== null && assessment.lastScore < LEARNING_PASS_SCORE;
+        const examStatus = reviewRemaining.length
+          ? "ทบทวน " + reviewRemaining.length + " บทก่อนสอบซ้ำ"
+          : recentFail
+            ? (assessment.passed ? "เคยผ่าน · ล่าสุด " + assessment.lastScore + "/10" : "ล่าสุด " + assessment.lastScore + "/10 · ต้องได้ 7/10")
+          : assessment.passed
+            ? "แบบทดสอบผ่าน · " + (assessment.bestScore === null ? LEARNING_PASS_SCORE : assessment.bestScore) + "/10"
+            : assessment.lastScore !== null
+              ? "ล่าสุด " + assessment.lastScore + "/10 · ต้องได้ 7/10"
+              : assessment.practiceCompleted
+                ? "แบบฝึกครบ · พร้อมสอบ"
+                : "เริ่มด้วยแบบฝึก 10 ข้อ";
         return (
           '<button class="learn-module-card learn-tone-' + escapeHtml(module.tone || "blue") +
           '" type="button" data-learn-module="' + escapeHtml(module.id) +
           '" aria-label="เปิดหมวด ' + escapeHtml(module.thai) + ', ' +
-          formatNumber(items.length) + ' บทเรียน">' +
+          formatNumber(items.length) + ' บทเรียน, ' + escapeHtml(examStatus) + '">' +
           '<span class="learn-module-card-top"><span class="learn-module-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-' +
           escapeHtml(module.icon || "book") + '"></use></svg></span><span class="learn-module-card-count">' +
           formatNumber(items.length) + ' บท</span></span>' +
           '<span class="learn-module-card-title">' + escapeHtml(module.thai) + '</span>' +
           '<span class="learn-module-card-subtitle">' + escapeHtml(module.title) + '</span>' +
           '<span class="learn-module-card-progress"><span class="progress-track"><span class="progress-fill" style="transform:scaleX(' +
-          (percent / 100).toFixed(2) + ')"></span></span><small>' + completed + '/' + items.length + ' บทฝึกแล้ว</small></span>' +
+          (percent / 100).toFixed(2) + '"></span></span><small>' + completed + '/' + items.length + ' บทฝึกแล้ว</small>' +
+          '<small class="learn-module-card-status">' + escapeHtml(examStatus) + '</small></span>' +
           '</button>'
         );
       }).join("");
@@ -5131,36 +5498,72 @@
   function renderLearningModule(moduleId) {
     const module = learnModuleById(moduleId);
     if (!module) return;
-    const items = learningModuleItems(moduleId);
-    const completed = items.filter((item) => learningLessonStats(moduleId, item.id).completed).length;
-    const percent = items.length ? Math.round((completed / items.length) * 100) : 0;
+    const allItems = learningAllItems(moduleId);
+    const reviewRemaining = learningModuleReviewRemaining(moduleId);
+    const items = reviewRemaining.length ? allItems : learningModuleItems(moduleId);
+    const completed = allItems.filter((item) => learningLessonStats(moduleId, item.id).completed).length;
+    const percent = allItems.length ? Math.round((completed / allItems.length) * 100) : 0;
+    const assessment = learningModuleProgress(moduleId);
+    const questionCount = buildLearningEntries(moduleId, null).length;
+    const hasTenQuestions = questionCount === LEARNING_QUIZ_LENGTH;
+    const examReady = learningModuleExamReady(moduleId) && hasTenQuestions;
     renderLearningHeader(module.thai, "ห้องเรียน • " + module.title);
     renderLearningLevels();
     if (els.learnModuleIcon) {
       els.learnModuleIcon.className = "learn-module-icon learn-tone-" + (module.tone || "blue");
     }
     if (els.learnModuleIconUse) els.learnModuleIconUse.setAttribute("href", "#i-" + (module.icon || "book"));
-    if (els.learnModuleKicker) els.learnModuleKicker.textContent = module.title + " • " + items.length + " บทเรียน";
+    if (els.learnModuleKicker) els.learnModuleKicker.textContent = module.title + " • " + allItems.length + " บทเรียน";
     if (els.learnModuleTitle) els.learnModuleTitle.textContent = module.thai;
     if (els.learnModuleDescription) els.learnModuleDescription.textContent = module.description;
     if (els.learnModuleProgressLabel) {
-      els.learnModuleProgressLabel.textContent = completed + " จาก " + items.length + " บทเรียนฝึกแล้ว";
+      els.learnModuleProgressLabel.textContent = completed + " จาก " + allItems.length + " บทเรียนฝึกแล้ว • แบบทดสอบ 10 ข้อ";
     }
     if (els.learnModuleProgressPercent) els.learnModuleProgressPercent.textContent = percent + "%";
     if (els.learnModuleProgress) els.learnModuleProgress.setAttribute("aria-valuenow", String(percent));
     if (els.learnModuleProgressFill) els.learnModuleProgressFill.style.transform = "scaleX(" + (percent / 100) + ")";
-    if (els.learnModuleStart) els.learnModuleStart.disabled = items.length === 0;
+    if (els.learnModuleStart) els.learnModuleStart.disabled = !hasTenQuestions;
+    if (els.learnModuleExamStart) {
+      els.learnModuleExamStart.disabled = !examReady;
+      const label = $("span", els.learnModuleExamStart);
+      if (label) label.textContent = assessment.passed ? "ทำแบบทดสอบอีกครั้ง · 10 ข้อ" : "ทำแบบทดสอบ 10 ข้อ";
+    }
+    if (els.learnModuleExamStatus) {
+      let status = hasTenQuestions
+        ? "ทำแบบฝึกให้ครบ 10 ข้อก่อนเริ่มแบบทดสอบ • ผ่านเมื่อได้อย่างน้อย " + LEARNING_PASS_SCORE + "/10"
+        : "หมวดนี้มีคำถามไม่ครบ 10 ข้อ จึงยังเริ่มแบบฝึกหรือแบบทดสอบไม่ได้";
+      if (reviewRemaining.length) {
+        status = "กลับไปอ่านบทที่ทำเครื่องหมายไว้ " + reviewRemaining.length + " บทก่อนสอบซ้ำ • หมวดอื่นยังเลือกได้อิสระ";
+      } else if (
+        assessment.practiceCompleted &&
+        assessment.lastScore !== null &&
+        assessment.lastScore < LEARNING_PASS_SCORE
+      ) {
+        status = "รอบล่าสุด " + assessment.lastScore + "/10 • ทบทวนครบแล้ว • สอบซ้ำได้" +
+          (assessment.passed ? " • คะแนนดีที่สุด " + assessment.bestScore + "/10" : "");
+      } else if (assessment.practiceCompleted && assessment.passed) {
+        status = "ผ่านเกณฑ์ " + LEARNING_PASS_SCORE + "/10 แล้ว • คะแนนดีที่สุด " + assessment.bestScore + "/10 • ทำแบบทดสอบซ้ำได้";
+      } else if (assessment.practiceCompleted && assessment.lastScore !== null) {
+        status = "รอบล่าสุด " + assessment.lastScore + "/10 จาก " + assessment.attempts + " ครั้ง • ทบทวนบทที่พลาดก่อนสอบซ้ำ";
+      } else if (assessment.practiceCompleted) {
+        status = "แบบฝึกครบแล้ว • ผ่านแบบทดสอบเมื่อได้อย่างน้อย " + LEARNING_PASS_SCORE + "/10";
+      }
+      els.learnModuleExamStatus.textContent = status;
+    }
     if (els.learnModuleItems) {
       els.learnModuleItems.innerHTML = items.length
         ? items.map((item) => {
           const stats = learningLessonStats(moduleId, item.id);
           const title = learningItemTitle(moduleId, item);
           const summary = learningItemSummary(moduleId, item);
+          const needsReview = reviewRemaining.indexOf(item.id) !== -1;
           return (
             '<button class="learn-lesson-row' + (stats.completed ? " is-complete" : "") +
-            '" type="button" data-learn-lesson="' + escapeHtml(item.id) + '">' +
+            (needsReview ? " needs-review" : "") + '" type="button" data-learn-lesson="' + escapeHtml(item.id) +
+            '" aria-label="' + escapeHtml(title + (needsReview ? ", ทบทวนก่อนสอบซ้ำ" : "")) + '">' +
             '<span class="learn-lesson-row-main"><span class="learn-lesson-row-title">' + escapeHtml(title) +
             '</span><span class="learn-lesson-row-summary">' + escapeHtml(summary) + '</span></span>' +
+            (needsReview ? '<span class="learn-lesson-review-flag">ทบทวน</span>' : "") +
             '<span class="learn-level-tag">' + escapeHtml(item.level || "A2") + '</span>' +
             '<span class="learn-lesson-row-state" aria-label="' + (stats.completed ? "ฝึกแล้ว" : "ยังไม่ได้ฝึก") + '">' +
             (stats.completed ? '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>' :
@@ -5201,6 +5604,7 @@
       navigateLearning({ screen: "learn", view: "module", moduleId: moduleId });
       return;
     }
+    markLearningLessonReviewed(moduleId, lessonId);
     const title = learningItemTitle(moduleId, item);
     renderLearningHeader(title, module.thai + " • " + (item.level || "A2"));
     const blocks = [];
@@ -5269,6 +5673,30 @@
       const linkedWord = item.exampleWordId ? wordById.get(item.exampleWordId) : null;
       if (linkedWord) blocks.push(learnWordActions(linkedWord));
     }
+    const studyGuide = LEARN_DATA.studyGuides && LEARN_DATA.studyGuides[moduleId];
+    if (Array.isArray(studyGuide) && studyGuide.length) {
+      blocks.push(
+        '<section class="learn-study-steps"><h3>วิธีฝึกทีละขั้น</h3><ol>' +
+        studyGuide.map((step) => '<li>' + escapeHtml(step) + '</li>').join("") +
+        '</ol></section>'
+      );
+    }
+    const moduleNotes = LEARN_DATA.teachingNotes && LEARN_DATA.teachingNotes[moduleId];
+    const teachingNote = moduleNotes && moduleNotes[item.id];
+    if (teachingNote && Array.isArray(teachingNote.steps) && teachingNote.steps.length) {
+      blocks.push(
+        '<section class="learn-study-steps"><h3>ขั้นตอนสำหรับบทนี้</h3><ol>' +
+        teachingNote.steps.map((step) => '<li>' + escapeHtml(step) + '</li>').join("") +
+        '</ol></section>'
+      );
+    }
+    if (teachingNote && Array.isArray(teachingNote.examples) && teachingNote.examples.length) {
+      blocks.push(
+        '<section class="learn-extra-examples"><h3>ตัวอย่างเพิ่มเติม</h3>' +
+        teachingNote.examples.map((example) => learnExampleHtml(example.english, example.thai)).join("") +
+        '</section>'
+      );
+    }
     if (els.learnLessonContent) {
       els.learnLessonContent.innerHTML =
         '<p class="learn-lesson-kicker">' + escapeHtml(module.title) + ' • ' + escapeHtml(item.level || "A2") + '</p>' +
@@ -5295,6 +5723,7 @@
       const word = item.wordData || wordById.get(item.id);
       if (!word) return [];
       return [{
+        type: "choice",
         prompt: moduleId === "listening"
           ? "ฟังคำศัพท์ภาษาอังกฤษ แล้วเลือกความหมายที่ถูกต้อง"
           : 'คำว่า “' + word.word + '” แปลว่าอะไร?',
@@ -5312,6 +5741,7 @@
       const order = Array.isArray(item.order) ? item.order : tokens.map((token, index) => index);
       const answer = order.map((index) => tokens[index] ? tokens[index].text : "").join(" ");
       return [{
+        type: "order",
         prompt: "แตะส่วนของประโยคให้เรียงเป็นประโยคที่ถูกต้อง",
         tokens: tokens,
         order: order,
@@ -5323,6 +5753,7 @@
     }
     if (moduleId === "reading") {
       return (item.questions || []).map((question) => ({
+        type: question.type || "choice",
         prompt: question.prompt,
         choices: question.choices || [],
         answer: question.answer,
@@ -5335,6 +5766,7 @@
     if (moduleId === "blanks") {
       if (!item.prompt || !item.answer) return [];
       return [{
+        type: item.type || "choice",
         prompt: item.prompt,
         choices: Array.isArray(item.choices) ? item.choices : [],
         answer: item.answer,
@@ -5348,6 +5780,7 @@
     if (moduleId === "translation") {
       if (!item.prompt || !item.answer) return [];
       return [{
+        type: "translation",
         prompt: item.prompt,
         choices: Array.isArray(item.choices) ? item.choices : [],
         answer: item.answer,
@@ -5361,8 +5794,10 @@
     const question = item.question || {};
     if (!question.prompt || !question.answer) return [];
     return [{
+      type: question.type || (Array.isArray(question.matchPairs) ? "match" : "choice"),
       prompt: question.prompt,
       choices: Array.isArray(question.choices) ? question.choices : [],
+      matchPairs: Array.isArray(question.matchPairs) ? question.matchPairs : [],
       answer: question.answer,
       level: item.level || "A2",
       explanation: question.explanation || item.grammar || item.explanation || "",
@@ -5372,22 +5807,18 @@
   }
 
   function buildLearningEntries(moduleId, lessonId) {
-    const module = learnModuleById(moduleId);
-    if (!module) return [];
-    let items = lessonId
+    if (!learnModuleById(moduleId)) return [];
+    const items = lessonId
       ? learningAllItems(moduleId).filter((item) => item.id === lessonId)
-      : learningModuleItems(moduleId).slice().sort((first, second) => {
-          const firstDone = learningLessonStats(moduleId, first.id).completed ? 1 : 0;
-          const secondDone = learningLessonStats(moduleId, second.id).completed ? 1 : 0;
-          return firstDone - secondDone;
-        }).slice(0, moduleId === "vocabulary" || moduleId === "listening" ? 10 : 12);
+      : learningAllItems(moduleId);
     const entries = [];
     items.forEach((item) => {
       learningQuestionsForItem(moduleId, item).forEach((question) => {
         entries.push({ moduleId: moduleId, item: item, question: question });
       });
     });
-    return entries;
+    if (lessonId || entries.length <= LEARNING_QUIZ_LENGTH) return entries;
+    return shuffle(entries).slice(0, LEARNING_QUIZ_LENGTH);
   }
 
   function navigateLearning(route, options) {
@@ -5530,15 +5961,49 @@
     if (els.learnSubmit) els.learnSubmit.disabled = used.length !== tokens.length;
   }
 
+  function learningMatchAnswer(question, answers) {
+    const pairs = Array.isArray(question.matchPairs) ? question.matchPairs : [];
+    return pairs.map((pair, index) => pair.left + " → " + (answers[index] || "")).join("; ");
+  }
+
+  function learningMatchComplete(question, answers) {
+    const pairs = Array.isArray(question.matchPairs) ? question.matchPairs : [];
+    return pairs.length > 0 && pairs.every((pair, index) =>
+      typeof answers[index] === "string" && answers[index].length > 0
+    );
+  }
+
+  function renderLearnMatch() {
+    if (!learnSession || !els.learnMatchList) return;
+    const entry = learnSession.entries[learnSession.index];
+    const pairs = entry && Array.isArray(entry.question.matchPairs) ? entry.question.matchPairs : [];
+    const options = shuffle(pairs.map((pair) => pair.right));
+    learnSession.matchAnswers = {};
+    if (els.learnMatchLabel) els.learnMatchLabel.textContent = "เลือกคำตอบที่สัมพันธ์กับแต่ละคำ";
+    els.learnMatchList.innerHTML = pairs.map((pair, index) =>
+      '<label class="learn-match-row"><span class="learn-match-label">' + escapeHtml(pair.left) + '</span>' +
+      '<select class="learn-match-select" data-learn-match="' + index + '" aria-label="จับคู่ ' + escapeHtml(pair.left) + '">' +
+      '<option value="">เลือกคำตอบ</option>' + options.map((option) =>
+        '<option value="' + escapeHtml(option) + '">' + escapeHtml(option) + '</option>'
+      ).join("") + '</select></label>'
+    ).join("");
+    if (els.learnSubmit) els.learnSubmit.disabled = true;
+  }
+
   function renderLearningQuestion() {
     if (!learnSession || !els.learnQuestionTitle) return;
     const entry = learnSession.entries[learnSession.index];
     if (!entry) return;
     const question = entry.question;
+    const isOrder = Boolean(question.tokens);
+    const isMatch = question.type === "match" || Array.isArray(question.matchPairs);
+    const isFill = question.type === "fill";
+    const needsTypedAnswer = isFill || learnAnswerMode === "typed";
     learnSession.answered = false;
     learnSession.currentChoices = shuffle(question.choices || []);
     learnSession.orderTokens = [];
     learnSession.orderPool = question.tokens ? shuffle(question.tokens.map((token, index) => index)) : [];
+    learnSession.matchAnswers = {};
     const module = learnModuleById(entry.moduleId);
     const questionCount = learnSession.entries.length;
     const progress = Math.round((learnSession.index / questionCount) * 100);
@@ -5554,11 +6019,19 @@
     }
     els.learnQuestionTitle.textContent = question.prompt || "เลือกคำตอบที่ถูกต้อง";
     if (els.learnQuestionHint) {
-      els.learnQuestionHint.textContent = question.tokens
+      els.learnQuestionHint.textContent = isOrder
         ? "แตะวลีตามลำดับ แล้วตรวจคำตอบ"
-        : question.audioText
-          ? "ฟังเสียงแล้วเลือกความหมายภาษาไทย"
-          : "เลือกคำตอบหรือเปลี่ยนเป็นพิมพ์คำตอบได้";
+        : isMatch
+          ? "เลือกความหมายให้ตรงกับแต่ละคำ แล้วตรวจคำตอบ"
+          : isFill
+            ? "เติมคำในช่องว่าง แล้วตรวจคำตอบ"
+            : question.audioText
+              ? "ฟังเสียงแล้วเลือกความหมายภาษาไทย"
+              : question.passage
+                ? "อ่านบทความ แล้วเลือกคำตอบจากข้อมูลในเรื่อง"
+                : question.type === "translation"
+                  ? "แปลประโยคตามความหมาย แล้วเลือกคำตอบที่ถูกต้อง"
+                  : "เลือกคำตอบหรือเปลี่ยนเป็นพิมพ์คำตอบได้";
     }
     if (els.learnListenRow) els.learnListenRow.hidden = !question.audioText;
     const passage = $(".learn-reading-passage", els.learnPracticePanel);
@@ -5575,16 +6048,16 @@
           (question.translation ? '<p class="learn-passage-th">' + escapeHtml(question.translation) + '</p>' : "")
         : "";
     }
-    const isOrder = Boolean(question.tokens);
-    if (els.learnAnswerMode) els.learnAnswerMode.hidden = isOrder;
+    if (els.learnAnswerMode) els.learnAnswerMode.hidden = isOrder || isMatch || isFill;
     syncLearnAnswerModeUi();
-    if (els.learnOptions) els.learnOptions.hidden = isOrder || learnAnswerMode !== "choice";
-    if (els.learnTypedAnswer) els.learnTypedAnswer.hidden = isOrder || learnAnswerMode !== "typed";
+    if (els.learnOptions) els.learnOptions.hidden = isOrder || isMatch || isFill || learnAnswerMode !== "choice";
+    if (els.learnTypedAnswer) els.learnTypedAnswer.hidden = isOrder || isMatch || !needsTypedAnswer;
     if (els.learnOrderAnswer) els.learnOrderAnswer.hidden = !isOrder;
+    if (els.learnMatchAnswer) els.learnMatchAnswer.hidden = !isMatch;
     if (els.learnSubmit) {
-      els.learnSubmit.hidden = isOrder ? false : learnAnswerMode !== "typed";
-      els.learnSubmit.disabled = isOrder;
-      els.learnSubmit.textContent = isOrder ? "ตรวจลำดับประโยค" : "ตรวจคำตอบ";
+      els.learnSubmit.hidden = !(isOrder || isMatch || isFill || learnAnswerMode === "typed");
+      els.learnSubmit.disabled = isOrder || isMatch;
+      els.learnSubmit.textContent = isOrder ? "ตรวจลำดับประโยค" : isMatch ? "ตรวจการจับคู่" : isFill ? "ตรวจคำตอบ" : "ตรวจคำตอบ";
     }
     if (els.learnAnswerInput) {
       els.learnAnswerInput.value = "";
@@ -5598,7 +6071,9 @@
         '<span>' + escapeHtml(choice) + '</span></button>'
       ).join("");
     }
+    if (els.learnMatchList && !isMatch) els.learnMatchList.innerHTML = "";
     if (isOrder) renderLearnOrder();
+    if (isMatch) renderLearnMatch();
     if (question.audioText) {
       window.setTimeout(() => {
         if (learnSession && !learnSession.answered && learnSession.entries[learnSession.index] === entry) {
@@ -5620,7 +6095,7 @@
   function recordLearningAnswer(entry, correct) {
     const key = learningProgressKey(entry.moduleId, entry.item.id);
     if (!state.learningProgress || typeof state.learningProgress !== "object") {
-      state.learningProgress = { lessons: {}, achievements: [] };
+      state.learningProgress = { lessons: {}, modules: {}, achievements: [] };
     }
     if (!state.learningProgress.lessons || typeof state.learningProgress.lessons !== "object") {
       state.learningProgress.lessons = {};
@@ -5706,7 +6181,9 @@
     }
     if (els.learnNext) {
       const lastQuestion = learnSession.index >= learnSession.entries.length - 1;
-      const label = lastQuestion ? "ดูผลการฝึก" : "ข้อต่อไป";
+      const label = lastQuestion
+        ? learnSession.mode === "exam" ? "ดูผลแบบทดสอบ" : "ดูผลการฝึก"
+        : "ข้อต่อไป";
       const span = $("span", els.learnNext);
       if (span) span.textContent = label;
     }
@@ -5722,6 +6199,15 @@
         } else if (normalizeLearnAnswer(choice) === normalizeLearnAnswer(answerText)) {
           button.classList.add("is-wrong");
         }
+      });
+    }
+    if (els.learnMatchList) {
+      $$(".learn-match-select", els.learnMatchList).forEach((select) => {
+        select.disabled = true;
+        const index = Number(select.dataset.learnMatch);
+        const pair = question.matchPairs && question.matchPairs[index];
+        select.classList.toggle("is-correct", Boolean(pair && select.value === pair.right));
+        select.classList.toggle("is-wrong", Boolean(pair && select.value !== pair.right));
       });
     }
     if (els.learnSubmit) els.learnSubmit.disabled = true;
@@ -5744,7 +6230,12 @@
     const entry = learnSession.entries[learnSession.index];
     if (!entry) return;
     const question = entry.question;
-    const answer = answerText !== undefined ? answerText : "";
+    const isMatch = question.type === "match" || Array.isArray(question.matchPairs);
+    const matchAnswers = learnSession.matchAnswers || {};
+    if (isMatch && !learningMatchComplete(question, matchAnswers)) return;
+    const answer = isMatch
+      ? learningMatchAnswer(question, matchAnswers)
+      : answerText !== undefined ? answerText : "";
     if (!String(answer).trim()) {
       if (els.learnAnswerInput) {
         els.learnAnswerInput.setAttribute("aria-invalid", "true");
@@ -5760,7 +6251,7 @@
 
   function checkLearningAchievements() {
     if (!state.learningProgress || !Array.isArray(state.learningProgress.achievements)) {
-      state.learningProgress = { lessons: {}, achievements: [] };
+      state.learningProgress = { lessons: {}, modules: {}, achievements: [] };
     }
     const totals = learningAllStats();
     const accuracy = totals.answered ? totals.correct / totals.answered : 0;
@@ -5787,6 +6278,12 @@
   function finishLearningSession() {
     if (!learnSession || learnSession.finished) return;
     learnSession.finished = true;
+    if (!state.learningProgress || typeof state.learningProgress !== "object") {
+      state.learningProgress = { lessons: {}, modules: {}, achievements: [] };
+    }
+    if (!state.learningProgress.lessons || typeof state.learningProgress.lessons !== "object") {
+      state.learningProgress.lessons = {};
+    }
     const touched = new Set();
     learnSession.entries.forEach((entry) => {
       const key = learningProgressKey(entry.moduleId, entry.item.id);
@@ -5802,6 +6299,28 @@
       stats.completed = true;
       state.learningProgress.lessons[key] = stats;
     });
+    if (learnSession.moduleId !== "review") {
+      const progress = ensureLearningModuleProgress(learnSession.moduleId);
+      if (learnSession.mode === "practice" && !learnSession.lessonId) {
+        progress.practiceCompleted = true;
+      }
+      if (learnSession.mode === "exam") {
+        const score = learnSession.correct;
+        progress.attempts = Math.max(0, Math.floor(toNumber(progress.attempts))) + 1;
+        progress.lastScore = score;
+        progress.bestScore = progress.bestScore === null
+          ? score
+          : Math.max(progress.bestScore, score);
+        progress.passed = progress.passed || (score >= LEARNING_PASS_SCORE && learnSession.entries.length === LEARNING_QUIZ_LENGTH);
+        if (progress.passed) {
+          progress.reviewNeededIds = [];
+          progress.reviewedAfterFail = [];
+        } else {
+          progress.reviewNeededIds = Array.from(new Set(learnSession.missed.map((entry) => entry.item.id)));
+          progress.reviewedAfterFail = [];
+        }
+      }
+    }
     const reviewedWords = new Set();
     learnSession.entries.forEach((entry) => {
       if (entry.question.vocabularyWord) reviewedWords.add(entry.question.vocabularyWord.id);
@@ -5814,6 +6333,7 @@
     learnLastSession = {
       moduleId: learnSession.moduleId,
       lessonId: learnSession.lessonId,
+      mode: learnSession.mode,
       entries: learnSession.entries.slice()
     };
     const route = {
@@ -5833,6 +6353,7 @@
 
   function startLearningSession(moduleId, lessonId, options) {
     const opts = options || {};
+    const mode = opts.mode || (lessonId ? "lesson" : "practice");
     const entries = Array.isArray(opts.entries)
       ? opts.entries.slice()
       : buildLearningEntries(moduleId, lessonId);
@@ -5840,9 +6361,18 @@
       showToast("ยังไม่มีบทเรียนให้ฝึกในระดับที่เลือก");
       return;
     }
+    if (mode === "exam" && (!learningModuleExamReady(moduleId) || entries.length !== LEARNING_QUIZ_LENGTH)) {
+      showToast("ทำแบบฝึกให้ครบและทบทวนบทที่พลาดก่อนเริ่มสอบซ้ำ");
+      return;
+    }
+    if (mode === "practice" && moduleId !== "review" && !lessonId && entries.length !== LEARNING_QUIZ_LENGTH) {
+      showToast("หมวดนี้ยังมีคำถามไม่ครบ 10 ข้อ");
+      return;
+    }
     learnSession = {
       moduleId: moduleId,
       lessonId: lessonId || null,
+      mode: mode,
       entries: entries,
       index: 0,
       correct: 0,
@@ -5852,7 +6382,8 @@
       missed: [],
       currentChoices: [],
       orderTokens: [],
-      orderPool: []
+      orderPool: [],
+      matchAnswers: {}
     };
     learnAnswerMode = "choice";
     navigateLearning({
@@ -5882,25 +6413,46 @@
     if (!learnSession || !els.learnResultScore) return;
     const total = learnSession.entries.length;
     const accuracy = total ? Math.round((learnSession.correct / total) * 100) : 0;
+    const isExam = learnSession.mode === "exam";
+    const passed = isExam && total === LEARNING_QUIZ_LENGTH && learnSession.correct >= LEARNING_PASS_SCORE;
+    const needsReview = isExam && !passed;
     const title = learnSession.moduleId === "review"
       ? "ทบทวนเสร็จแล้ว"
-      : "ฝึกเสร็จแล้ว";
+      : isExam
+        ? passed ? "สอบผ่านแล้ว!" : "ต้องทบทวนก่อนสอบซ้ำ"
+        : "ฝึกเสร็จแล้ว";
+    if (els.learnResultCard) {
+      els.learnResultCard.classList.toggle("is-passed", passed);
+      els.learnResultCard.classList.toggle("is-not-passed", needsReview);
+    }
     if (els.learnResultTitle) els.learnResultTitle.textContent = title;
     if (els.learnResultCopy) {
-      els.learnResultCopy.textContent =
-        "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ" +
-        (learnSession.missed.length ? " • บทที่พลาดจะถูกเพิ่มไว้ในรายการทบทวน" : " • ความคืบหน้าบันทึกไว้ในอุปกรณ์นี้");
+      els.learnResultCopy.textContent = isExam
+        ? "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ • ต้องได้อย่างน้อย " + LEARNING_PASS_SCORE + "/10 เพื่อผ่าน" +
+          (passed ? " • คะแนนดีที่สุด " + learningModuleProgress(learnSession.moduleId).bestScore + "/10" : " • เปิดบทเรียนที่พลาดและอ่านก่อนสอบซ้ำ")
+        : "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ" +
+          (learnSession.missed.length ? " • บทที่พลาดจะถูกเพิ่มไว้ในรายการทบทวน" : " • ความคืบหน้าบันทึกไว้ในอุปกรณ์นี้");
     }
     els.learnResultScore.textContent = learnSession.correct + "/" + total;
     if (els.learnResultAccuracy) els.learnResultAccuracy.textContent = accuracy + "%";
     if (els.learnResultXp) els.learnResultXp.textContent = "+" + learnSession.xpEarned;
-    const missedEntries = learnSession.missed;
+    const missedEntries = needsReview
+      ? Array.from(new Map(learnSession.missed.map((entry) => [entry.item.id, entry])).values())
+      : learnSession.missed;
     if (els.learnResultReview) els.learnResultReview.hidden = missedEntries.length === 0;
     if (els.learnResultMissed) {
       els.learnResultMissed.innerHTML = missedEntries.map((entry) =>
-        '<li><strong>' + escapeHtml(learningItemTitle(entry.moduleId, entry.item)) +
-        '</strong><span>' + escapeHtml(entry.question.answer) + '</span></li>'
+        '<li><div><strong>' + escapeHtml(learningItemTitle(entry.moduleId, entry.item)) +
+        '</strong><span>' + escapeHtml(entry.question.answer) + '</span></div>' +
+        (needsReview
+          ? '<button class="learn-review-lesson-button" type="button" data-learn-review-lesson="' + escapeHtml(entry.item.id) + '">เปิดบทเรียนเพื่อทบทวน</button>'
+          : "") + '</li>'
       ).join("");
+    }
+    if (els.learnResultRepeat) {
+      els.learnResultRepeat.hidden = needsReview;
+      const label = $("span", els.learnResultRepeat);
+      if (label) label.textContent = isExam ? "ทำแบบทดสอบอีกครั้ง" : "ฝึกอีกครั้ง";
     }
     if (els.learnResultModule) {
       const span = $("span", els.learnResultModule);
@@ -8267,6 +8819,7 @@
   function syncModalOpenClass() {
     const anyOpen =
       (els.resetModal && !els.resetModal.hidden) ||
+      (els.restoreModal && !els.restoreModal.hidden) ||
       (els.startConfirmModal && !els.startConfirmModal.hidden) ||
       (els.listPickerModal && !els.listPickerModal.hidden) ||
       (els.listNameModal && !els.listNameModal.hidden);
@@ -8326,6 +8879,7 @@
   function closeOpenModalsImmediately() {
     [
       els.resetModal,
+      els.restoreModal,
       els.startConfirmModal,
       els.listPickerModal,
       els.listNameModal
@@ -8341,6 +8895,8 @@
       modal.classList.remove("is-open", "is-closing");
     });
     resetLastFocus = null;
+    restoreLastFocus = null;
+    pendingRestoreState = null;
     startConfirmAction = null;
     startConfirmLastFocus = null;
     listPickerWordId = null;
@@ -8798,6 +9354,192 @@
     closeModalLayer(els.resetModal);
   }
 
+  function backupFileName() {
+    return "wordpop-backup-" + todayKey() + ".json";
+  }
+
+  function exportProgressBackup() {
+    try {
+      normalizeState();
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = backupFileName();
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 5000);
+      showToast("ส่งออกไฟล์สำรองแล้ว");
+    } catch (error) {
+      showToast("ส่งออกไฟล์สำรองไม่สำเร็จ");
+    }
+  }
+
+  function parseBackupText(text) {
+    if (typeof text !== "string" || !text.trim()) return null;
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      return null;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    if (typeof parsed.xp !== "number" || !Number.isFinite(parsed.xp)) {
+      return null;
+    }
+    if (
+      !parsed.mastery ||
+      typeof parsed.mastery !== "object" ||
+      Array.isArray(parsed.mastery)
+    ) {
+      return null;
+    }
+    return normalizeSavedState(parsed);
+  }
+
+  function readBackupFile(file) {
+    if (file && typeof file.text === "function") return file.text();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error || new Error("read-failed"));
+      reader.readAsText(file);
+    });
+  }
+
+  function backupSummaryHtml(restoredState) {
+    const rows = [
+      { label: "XP ทั้งหมด", value: formatNumber(restoredState.xp) + " XP" },
+      {
+        label: "คำที่แม่นแล้ว",
+        value: formatNumber(Object.keys(restoredState.mastery).length) + " คำ"
+      },
+      {
+        label: "คำที่บันทึกไว้",
+        value: formatNumber(restoredState.favorites.length) + " คำ"
+      },
+      {
+        label: "รายการของฉัน",
+        value: formatNumber(restoredState.lists.length) + " รายการ"
+      }
+    ];
+    return rows
+      .map(
+        (row) =>
+          '<div class="restore-row"><dt>' +
+          escapeHtml(row.label) +
+          "</dt><dd>" +
+          escapeHtml(row.value) +
+          "</dd></div>"
+      )
+      .join("");
+  }
+
+  function openRestoreModal(restoredState) {
+    if (!els.restoreModal || !restoredState) return;
+    pendingRestoreState = restoredState;
+    restoreLastFocus = document.activeElement;
+    if (els.restoreSummary) {
+      els.restoreSummary.innerHTML = backupSummaryHtml(restoredState);
+    }
+    openModalLayer(els.restoreModal);
+    window.requestAnimationFrame(() => {
+      if (
+        els.restoreCancel &&
+        els.restoreModal &&
+        !els.restoreModal.hidden &&
+        !els.restoreModal.classList.contains("is-closing")
+      ) {
+        els.restoreCancel.focus();
+      }
+    });
+  }
+
+  function closeRestoreModal(restoreFocus) {
+    if (!els.restoreModal || els.restoreModal.hidden) return;
+    if (els.restoreModal.classList.contains("is-closing")) return;
+
+    const lastFocus = restoreLastFocus;
+    pendingRestoreState = null;
+    restoreLastFocus = null;
+
+    if (
+      restoreFocus !== false &&
+      lastFocus &&
+      typeof lastFocus.focus === "function"
+    ) {
+      lastFocus.focus();
+    }
+    closeModalLayer(els.restoreModal);
+  }
+
+  function handleBackupFileChosen(file) {
+    if (!file) return;
+    readBackupFile(file)
+      .then((text) => {
+        const restored = parseBackupText(text);
+        if (!restored) {
+          showToast("ไฟล์สำรองไม่ถูกต้อง");
+          return;
+        }
+        openRestoreModal(restored);
+      })
+      .catch(() => {
+        showToast("อ่านไฟล์สำรองไม่สำเร็จ");
+      });
+  }
+
+  function confirmRestoreProgress() {
+    const restored = pendingRestoreState;
+    if (!restored) return;
+    pendingRestoreState = null;
+    state = restored;
+    normalizeState();
+    const now = new Date();
+    progressMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    selectedProgressDate = todayKey(now);
+    closeRestoreModal(true);
+    renderHome();
+    renderMonthlyProgress();
+    showToast("กู้คืนความคืบหน้าแล้ว");
+  }
+
+  function handleRestoreModalKeydown(event) {
+    if (!els.restoreModal || els.restoreModal.hidden) return;
+    if (els.restoreModal.classList.contains("is-closing")) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeRestoreModal(true);
+      return;
+    }
+
+    if (event.key !== "Tab") return;
+
+    const focusable = $$(
+      'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      els.restoreModal
+    );
+
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function handleModalKeydown(event) {
     if (!els.resetModal || els.resetModal.hidden) return;
     if (els.resetModal.classList.contains("is-closing")) return;
@@ -9115,6 +9857,7 @@
     quiz.deck = deck;
     quiz.index = 0;
     quiz.answeredCount = 0;
+    quiz.attemptedCount = 0;
     quiz.optionCount = difficulty.optionCount;
     quiz.correct = 0;
     quiz.combo = 0;
@@ -9458,6 +10201,7 @@
     stopQuizTimer();
     quiz.answered = true;
     quiz.answeredCount += 1;
+    if (!timedOut) quiz.attemptedCount += 1;
     if (quiz.refreshTimer) {
       window.clearTimeout(quiz.refreshTimer);
       quiz.refreshTimer = null;
@@ -9908,8 +10652,12 @@
 
     const total =
       quiz.runMode === "endless" ? quiz.answeredCount : quiz.deck.length;
+    const attempted = quiz.attemptedCount;
     const correct = quiz.correct;
-    const accuracy = total ? Math.round((correct / total) * 100) : 0;
+    const accuracy = attempted
+      ? Math.round((correct / attempted) * 100)
+      : null;
+    recordDailyQuizAnswers(correct, attempted);
     const missed = uniqueWords(quiz.missed);
     const category = quiz.category;
     const topicId = quiz.topicId || null;
@@ -9986,8 +10734,11 @@
     }
 
     const stats = [
-      { label: "ตอบถูก", value: correct + "/" + total },
-      { label: "ความแม่นยำ", value: accuracy + "%" },
+      { label: "ตอบถูก/ตอบแล้ว", value: correct + "/" + attempted },
+      {
+        label: "ความแม่นยำ",
+        value: accuracy === null ? "—" : String(accuracy) + "%"
+      },
       { label: "คอมโบสูงสุด", value: "x" + String(quiz.bestCombo) }
     ];
     if (dailyBonusXp > 0) {
@@ -10925,6 +11676,10 @@
     "#reset-confirm",
     "#reset-cancel",
     "#reset-progress",
+    "#backup-export",
+    "#backup-import",
+    "#restore-confirm",
+    "#restore-cancel",
     ".floating-nav-button"
   ].join(",");
 
@@ -11066,7 +11821,15 @@
       els.learnModuleStart.addEventListener("click", () => {
         if (learnRoute.view !== "module") return;
         Sound.click();
-        startLearningSession(learnRoute.moduleId, null);
+        startLearningSession(learnRoute.moduleId, null, { mode: "practice" });
+      });
+    }
+
+    if (els.learnModuleExamStart) {
+      els.learnModuleExamStart.addEventListener("click", () => {
+        if (learnRoute.view !== "module" || !learningModuleExamReady(learnRoute.moduleId)) return;
+        Sound.click();
+        startLearningSession(learnRoute.moduleId, null, { mode: "exam" });
       });
     }
 
@@ -11137,9 +11900,10 @@
       els.learnAnswerInput.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.isComposing) return;
         event.preventDefault();
-        if (!learnSession || learnSession.answered || learnAnswerMode !== "typed") return;
+        if (!learnSession || learnSession.answered) return;
         const entry = learnSession.entries[learnSession.index];
-        if (entry && entry.question.tokens) return;
+        if (!entry || (learnAnswerMode !== "typed" && entry.question.type !== "fill")) return;
+        if (entry.question.tokens || entry.question.matchPairs) return;
         submitLearningAnswer(els.learnAnswerInput.value);
       });
     }
@@ -11160,7 +11924,13 @@
           submitLearningAnswer(answer);
           return;
         }
-        if (learnAnswerMode === "typed") {
+        if (entry.question.matchPairs) {
+          if (!learningMatchComplete(entry.question, learnSession.matchAnswers || {})) return;
+          Sound.click();
+          submitLearningAnswer();
+          return;
+        }
+        if (entry.question.type === "fill" || learnAnswerMode === "typed") {
           const value = els.learnAnswerInput ? els.learnAnswerInput.value : "";
           if (!String(value).trim()) {
             if (els.learnAnswerInput) {
@@ -11220,6 +11990,37 @@
       });
     }
 
+    if (els.learnMatchList) {
+      els.learnMatchList.addEventListener("change", (event) => {
+        const select = event.target.closest("[data-learn-match]");
+        if (!select || !els.learnMatchList.contains(select)) return;
+        if (!learnSession || learnSession.answered) return;
+        const index = Number(select.dataset.learnMatch);
+        if (!Number.isInteger(index)) return;
+        learnSession.matchAnswers = learnSession.matchAnswers || {};
+        learnSession.matchAnswers[index] = select.value;
+        const entry = learnSession.entries[learnSession.index];
+        if (els.learnSubmit && entry) {
+          els.learnSubmit.disabled = !learningMatchComplete(entry.question, learnSession.matchAnswers);
+        }
+      });
+    }
+
+    if (els.learnMatchReset) {
+      els.learnMatchReset.addEventListener("click", () => {
+        if (!learnSession || learnSession.answered) return;
+        const entry = learnSession.entries[learnSession.index];
+        if (!entry || !entry.question.matchPairs) return;
+        Sound.click();
+        learnSession.matchAnswers = {};
+        $$(".learn-match-select", els.learnMatchList).forEach((select) => {
+          select.value = "";
+          select.classList.remove("is-correct", "is-wrong");
+        });
+        if (els.learnSubmit) els.learnSubmit.disabled = true;
+      });
+    }
+
     if (els.learnNext) {
       els.learnNext.addEventListener("click", () => {
         if (!learnSession || !learnSession.answered || learnSession.finished) return;
@@ -11236,6 +12037,23 @@
       });
     }
 
+    if (els.learnResultMissed) {
+      els.learnResultMissed.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-learn-review-lesson]");
+        if (!button || !els.learnResultMissed.contains(button) || !learnSession) return;
+        const lessonId = button.dataset.learnReviewLesson;
+        const moduleId = learnSession.moduleId;
+        if (!learnItemExists(moduleId, lessonId)) return;
+        Sound.click();
+        navigateLearning({
+          screen: "learn",
+          view: "lesson",
+          moduleId: moduleId,
+          lessonId: lessonId
+        }, { focus: true });
+      });
+    }
+
     if (els.learnResultRepeat) {
       els.learnResultRepeat.addEventListener("click", () => {
         if (!learnLastSession) return;
@@ -11243,7 +12061,7 @@
         startLearningSession(
           learnLastSession.moduleId,
           learnLastSession.lessonId,
-          { entries: learnLastSession.entries.slice() }
+          { entries: learnLastSession.entries.slice(), mode: learnLastSession.mode }
         );
       });
     }
@@ -11361,6 +12179,45 @@
         showToast(
           "ตั้งเป้าหมายรายวันเป็น " + formatNumber(nextGoal) + " XP แล้ว"
         );
+      });
+    }
+
+    if (els.progressSpeechVoice) {
+      els.progressSpeechVoice.addEventListener("change", () => {
+        state.speechVoice = els.progressSpeechVoice.value || "";
+        saveState();
+        syncSpeechSettingsUi();
+        Sound.click();
+      });
+    }
+
+    if (els.progressSpeechRates) {
+      els.progressSpeechRates.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-speech-rate]");
+        if (!button || !els.progressSpeechRates.contains(button)) return;
+        const rate = normalizeSpeechRate(button.dataset.speechRate);
+        if (normalizeSpeechRate(state.speechRate) === rate) return;
+        state.speechRate = rate;
+        saveState();
+        syncSpeechSettingsUi();
+        Sound.click();
+        showToast("ตั้งความเร็วเสียงเป็น " + formatSpeechRate(rate) + " แล้ว");
+      });
+    }
+
+    if (els.progressSpeechTest) {
+      els.progressSpeechTest.addEventListener("click", () => {
+        Sound.click();
+        speak("Hello! This is how your pronunciation voice sounds.");
+      });
+    }
+
+    if (
+      window.speechSynthesis &&
+      typeof window.speechSynthesis.addEventListener === "function"
+    ) {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        if (activeScreen === "progress") syncSpeechSettingsUi();
       });
     }
 
@@ -12211,6 +13068,8 @@
         Sound.click();
         const soundOn = state.soundOn;
         const dailyGoal = state.dailyGoal;
+        const speechVoice = state.speechVoice;
+        const speechRate = state.speechRate;
         const levelFilter = state.levelFilter;
         const difficulty = state.difficulty;
         const quizMode = state.quizMode;
@@ -12218,6 +13077,8 @@
         state = defaultState();
         state.soundOn = soundOn;
         state.dailyGoal = dailyGoal;
+        state.speechVoice = speechVoice;
+        state.speechRate = speechRate;
         state.levelFilter = levelFilter;
         state.difficulty = difficulty;
         state.quizMode = quizMode;
@@ -12233,6 +13094,48 @@
     if (els.resetModal) {
       els.resetModal.addEventListener("click", (event) => {
         if (event.target === els.resetModal) closeResetModal(true);
+      });
+    }
+
+    if (els.progressBackupExport) {
+      els.progressBackupExport.addEventListener("click", () => {
+        Sound.click();
+        exportProgressBackup();
+      });
+    }
+
+    if (els.progressBackupImport && els.progressBackupFile) {
+      els.progressBackupImport.addEventListener("click", () => {
+        Sound.click();
+        els.progressBackupFile.click();
+      });
+    }
+
+    if (els.progressBackupFile) {
+      els.progressBackupFile.addEventListener("change", () => {
+        const files = els.progressBackupFile.files;
+        const file = files && files.length ? files[0] : null;
+        els.progressBackupFile.value = "";
+        handleBackupFileChosen(file);
+      });
+    }
+
+    if (els.restoreCancel) {
+      els.restoreCancel.addEventListener("click", () => {
+        closeRestoreModal(true);
+      });
+    }
+
+    if (els.restoreConfirm) {
+      els.restoreConfirm.addEventListener("click", () => {
+        Sound.click();
+        confirmRestoreProgress();
+      });
+    }
+
+    if (els.restoreModal) {
+      els.restoreModal.addEventListener("click", (event) => {
+        if (event.target === els.restoreModal) closeRestoreModal(true);
       });
     }
 
@@ -12258,6 +13161,7 @@
 
     document.addEventListener("click", handleDocumentClick);
     document.addEventListener("keydown", handleModalKeydown);
+    document.addEventListener("keydown", handleRestoreModalKeydown);
     document.addEventListener("keydown", handleStartConfirmKeydown);
     document.addEventListener("keydown", handleListModalKeydown);
   }
