@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { target: "profile", label: "โปรไฟล์", icon: "user" }
 ];
 
-export default function FloatingNavigation({ activeNavigation, onSelect }) {
+export default function FloatingNavigation({ activeNavigation }) {
   const activeIndex = Math.max(
     0,
     NAV_ITEMS.findIndex((item) => item.target === activeNavigation)
@@ -27,7 +27,6 @@ export default function FloatingNavigation({ activeNavigation, onSelect }) {
           type="button"
           data-nav-target={item.target}
           aria-current={activeNavigation === item.target ? "page" : undefined}
-          onClick={() => onSelect(item.target)}
         >
           <svg className="icon" aria-hidden="true">
             <use href={`#i-${item.icon}`} />

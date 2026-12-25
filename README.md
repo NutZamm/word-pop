@@ -1,6 +1,6 @@
 # Word Pop! — เกมล่าคำศัพท์
 
-เว็บเกมฝึกจำคำศัพท์ภาษาอังกฤษ–ไทย พร้อมห้องเรียน เกมทบทวน คลังคำศัพท์ และบันทึกความคืบหน้า ขับเคลื่อนด้วย React, Vite และ Tailwind CSS
+เว็บเกมฝึกจำคำศัพท์อังกฤษ–ไทย พร้อมบทเรียน เกมทบทวน คลังคำศัพท์ และบันทึกความคืบหน้า ขับเคลื่อนด้วย React, Vite และ Tailwind CSS
 
 ## เริ่มต้น
 
@@ -8,47 +8,44 @@
 - ใช้ `npm run build` เพื่อตรวจและสร้างไฟล์สำหรับเผยแพร่
 - ใช้ปุ่ม Run ใน FreeMilk เพื่อสร้าง Preview ล่าสุด
 
-## ฟีเจอร์ที่คงไว้
+## ฟีเจอร์
 
-- คลังคำศัพท์ CEFR A1–C2 พร้อมคำแปล คำอ่าน IPA และตัวอย่างสองภาษา
-- ล่าคำศัพท์หลายรูปแบบ การ์ดท่องจำ จับคู่ศัพท์ และเติมคำในประโยค
-- ห้องเรียน 9 หมวด พร้อมแบบฝึกและสรุปผล
-- ค้นหา แยกเรื่อง รายการส่วนตัว และคำที่บันทึกไว้
-- หน้าแรกแสดงเป้าหมายรายวัน สตรีค บทเรียน และรายการทบทวน โดยแยกหน้าเกมออกมาให้เลือกหมวด ตั้งค่า และเปิดโหมดฝึก
-- โหมดล่าคำศัพท์มีรอบปกติ 10 ข้อและโหมดนิรันดร์ที่จบเมื่อหมดเวลา; ท้าทายรายวันยังคง 10 ข้อ
-- XP เป้าหมายรายวัน ระดับความจำ ตารางกิจกรรม และระบบทบทวน
+- คลังเริ่มต้น 60 คำ พร้อมระดับ CEFR คำแปล คำอ่าน และตัวอย่างที่มีอยู่ในแอป
+- บทเรียนภาษาอังกฤษระดับ A1–C2 พร้อมแบบฝึก เกมทบทวน การค้นหา และรายละเอียดคำศัพท์
+- ครอบครัวคำจากชุดข้อมูล CC0 ที่ผ่านตัวกรองความปลอดภัย พร้อมเกมท้าทาย
+- บันทึกส่วนตัวสำหรับจด memory cue, คำโปรด รายการคำ และความคืบหน้า
+- XP เป้าหมายรายวัน สตรีค ระดับความจำ ตารางกิจกรรม และระบบทบทวน
 - อ่านออกเสียงด้วย Web Speech API และเสียงเอฟเฟกต์จาก Web Audio API
-- ความคืบหน้าบันทึกใน `localStorage` ด้วยคีย์เดิม `wordpop_state_v1`
-- เมนูหลัก 5 หน้า: หน้าแรก เรียน เกม คลัง และโปรไฟล์; ใช้แถบด้านล่างบนมือถือและเมนูด้านข้างบนจอใหญ่
+- ความคืบหน้าบันทึกใน `localStorage` ด้วยคีย์เดิม `wordpop_state_v1`; ฟีเจอร์ใหม่เพิ่มข้อมูลโดยไม่แทนที่ความคืบหน้าเดิม
+- เมนูหลัก 5 หน้า: หน้าแรก เรียน เกม คลัง และโปรไฟล์ พร้อมแถบล่างบนมือถือและเมนูด้านข้างบนจอใหญ่
 - รองรับ Back/Forward, หน้าจอมือถือและเดสก์ท็อป, reduced motion และ safe area
 
 ## โครงสร้าง
 
 - `index.html` — entry point ของ Vite
-- `src/App.jsx` — route state และ composition หลักของ React
-- `src/pages/LegacyPages.jsx` — หน้าจอเกมเดิมที่ mount ผ่าน React ระหว่างย้าย
+- `src/App.jsx` — composition หลักของ React
 - `src/components/` — คอมโพเนนต์ React เช่น เมนูหลักแบบปรับตามขนาดหน้าจอ
-- `src/layouts/` — โครงแอป
-- `src/hooks/` — runtime lifecycle และ route synchronization
 - `src/data/routes.js` — metadata และ mapping ของ routes
 - `src/services/legacyRuntime.js` — โหลด markup และเริ่ม runtime ตามลำดับ
-- `src/styles/main.css` — Tailwind entry point และสไตล์ loading/error
-- `src/styles/legacy.css` — CSS เดิมที่คงสี ฟอนต์ การ์ด motion และ responsive layout
-- `src/assets/` — asset แบบเวกเตอร์ของ Word Pop!
+- `src/styles/legacy.css` — สี ฟอนต์ การ์ด motion และ responsive layout ของ Word Pop!
 - `public/legacy/` — markup และ game engine เดิมที่เก็บไว้เป็น compatibility layer
-- `scripts/vocabularySchema.js` — แปลงคลังคำศัพท์ต้นฉบับเป็น schema ปัจจุบัน
-- `migration-backup/` — snapshot ของไฟล์ต้นฉบับก่อน migration
+- `scripts/wordFamilyCatalog.js` — ตรวจและกรองข้อมูล Linguabase ในขั้น build
+- `data_sources/linguabase/` — อินพุต Linguabase CC0 ที่ต้องมีสำหรับ dev/build
+- `data_sources/cefr-j/` — ไฟล์อ้างอิงที่ยังไม่ถูกใช้หรือเผยแพร่ในแอป
+- `migration-backup/` — snapshot ของไฟล์ก่อน migration
 
-## Compatibility layer
+## ข้อมูลคำศัพท์และความคืบหน้า
 
-React/Vite เป็น entry point และเป็นเจ้าของ navigation shell กับการซิงก์ route แต่เกมและบทเรียนยังใช้ runtime DOM เดิมผ่าน `public/legacy/` เพื่อคงฟีเจอร์ครบและไม่เปลี่ยนข้อมูลที่บันทึกไว้ การย้ายนี้เก็บ HTML/CSS/JavaScript ต้นฉบับใน `migration-backup/` และคง storage key เดิมไว้ Vite แปลงคลังคำศัพท์จาก snapshot ต้นฉบับ แล้วเสิร์ฟที่ `/legacy/vocabulary-source.json` ทั้งในโหมดพัฒนาและ build โดยไม่ใส่ข้อมูลดิบซ้ำใน bundle ของ React
+Runtime ใช้คลังเริ่มต้นใน `public/legacy/words.js` และคง ID ของคำเป็นภาษาอังกฤษตัวพิมพ์เล็ก การบันทึกเดิมใน `wordpop_state_v1` ยังคงเดิม; ข้อมูล family progress เพิ่มเป็นฟิลด์ใหม่เท่านั้น
 
-## Vocabulary schema
+`migration-backup/vocabulary-source.json` ยังคงแยกไว้เป็น snapshot และไม่ถูกอ่านหรือคัดลอกเข้าสู่ dev server หรือ build จนกว่าจะยืนยันสิทธิ์การเผยแพร่ได้ ไฟล์นี้ยังอยู่ในโฟลเดอร์สำรองของ repository จึงไม่ควรเผยแพร่ snapshot หรือ archive ที่มีไฟล์ดังกล่าวก่อนเคลียร์สิทธิ์
 
-คลังคำศัพท์ทุกระเบียนที่เสิร์ฟมี `word`, `ipa`, `pronunciation_th`, `translation`, `part_of_speech`, `level`, `category`, `definition`, `example`, `example_translation`, `synonyms`, `antonyms` และ `audio_url` ฟิลด์ `category` เป็น array เพื่อรักษาหมวดหมู่ทั้งหมดของแต่ละคำ ส่วน `pronunciation_th` และ `audio_url` เป็น `null` และ `antonyms` เป็น array ว่าง เพราะต้นฉบับไม่มีข้อมูลเหล่านี้ ไม่ได้สร้างค่าขึ้นเอง
+## แหล่งข้อมูลและสิทธิ์
 
-`migration-backup/vocabulary-source.json` เก็บ snapshot ต้นฉบับไว้ ส่วน runtime ยังคำนวณ ID จากคำภาษาอังกฤษตัวพิมพ์เล็กเหมือนเดิม เพื่อให้ progress, favorites และรายการเดิมที่ผูกกับ `wordpop_state_v1` ยังตรงกับคำเดิม
+- **Linguabase core** — `word_families.core.tsv.gzip`, `vocabulary.core.tsv.gzip` และ `scores_labels.core.tsv.gzip` เผยแพร่ภายใต้ CC0 1.0 Universal: [dataset card](https://huggingface.co/datasets/linguabase/linguabase) และ [license](https://creativecommons.org/publicdomain/zero/1.0/). Build สร้าง catalog เฉพาะครอบครัวของคำใน starter deck และคงสมาชิกที่อยู่ใน vocabulary core, `content_rating = G`, `sensitivity >= 4` และ `kid_appropriate >= 4` เท่านั้น คะแนนเป็นค่าประเมินจากโมเดล และความสัมพันธ์ใน family เป็นการจัดกลุ่มเชิง heuristic ไม่ใช่ข้อยืนยันทางนิรุกติศาสตร์
+- **CEFR-J / Open Language Profiles** — ไฟล์ใน `data_sources/cefr-j/` เก็บไว้เพื่ออ้างอิงเท่านั้น; เงื่อนไขที่ตรวจพบยังไม่ชัดเจนพอสำหรับการ redistribute จึงไม่ใช้ใน runtime หรือ build
+- **Octanove C1/C2** — ระบุ CC BY-SA 4.0; ยังไม่ใช้ใน runtime หรือ build
+- **TGAT1** — ไม่ใส่แท็ก TGAT1 จนกว่าจะมีแหล่งข้อมูลที่ตรวจสอบสิทธิ์นำมาใช้ซ้ำได้
+- **Gamezxz/flashcard** — สิทธิ์ของ snapshot เดิมยังไม่ยืนยัน; ไม่ใช้ใน runtime หรือ build และไม่มีการติดต่อผู้ให้ข้อมูล
 
-## แหล่งข้อมูล
-
-คำศัพท์ CEFR, คำแปลไทย, ตัวอย่างประโยค และ IPA มาจากชุดข้อมูลสาธารณะ [`Gamezxz/flashcard`](https://github.com/Gamezxz/flashcard) (English vocabulary data, Oxford 5000 CEFR levels) โดยนำมาแมปหมวดหมู่และใช้เป็นคลังคำของเว็บนี้
+ข้อความแปล คำอธิบาย ตัวอย่าง บทเรียน และแบบฝึกที่ Word Pop เขียนขึ้นเองจะคงแยกจากแหล่งข้อมูลภายนอก ไม่มีการนำคำแปลหรือ TGAT tag ที่ไม่มีหลักฐานมาเติมเอง

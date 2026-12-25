@@ -4,3 +4,4 @@ dist/
 .env
 .env.*
 !.env.example
+data_sources/cefr-j/*.csv

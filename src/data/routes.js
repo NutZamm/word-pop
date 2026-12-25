@@ -10,9 +10,13 @@ const ROUTES = {
   search: { title: "ค้นหาคำศัพท์", navigation: "collection" },
   word: { title: "รายละเอียดคำศัพท์", navigation: "collection" },
   topic: { title: "คำศัพท์ตามเรื่อง", navigation: "collection" },
+  families: { title: "ครอบครัวคำ", navigation: "collection" },
+  family: { title: "รายละเอียดครอบครัวคำ", navigation: "collection" },
+  "family-challenge": { title: "ท้าทายครอบครัวคำ", navigation: "games" },
   favorites: { title: "คำที่บันทึกไว้", navigation: "collection" },
   lists: { title: "รายการคำของฉัน", navigation: "collection" },
-  progress: { title: "ความคืบหน้า", navigation: "profile" }
+  progress: { title: "ความคืบหน้า", navigation: "profile" },
+  achievements: { title: "ความสำเร็จ", navigation: "profile" }
 };
 
 const NAVIGATION_TARGETS = new Set([

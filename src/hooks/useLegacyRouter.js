@@ -50,9 +50,5 @@ export function useLegacyRouter() {
     };
   }, []);
 
-  function selectNavigation(target) {
-    if (isNavigationTarget(target)) setActiveNavigation(target);
-  }
-
-  return { route, activeNavigation, selectNavigation };
+  return { route, activeNavigation };
 }

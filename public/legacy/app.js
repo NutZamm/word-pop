@@ -1,6 +1,14 @@
 (function () {
   "use strict";
 
+  if (
+    window.__WORD_POP_LEGACY_INITIALIZED__ ||
+    window.__WORD_POP_LEGACY_BOOTSTRAPPING__
+  ) {
+    return;
+  }
+  window.__WORD_POP_LEGACY_BOOTSTRAPPING__ = true;
+
   const DATA = window.WORD_POP_DATA;
   const LEARN_DATA = window.WORD_POP_LEARNING || {
     modules: [], vocabulary: [], grammar: [], fillBlanks: [], sentenceOrders: [],
@@ -15,9 +23,13 @@
     !DATA.categories.length
   ) {
     const app = document.getElementById("app");
-    if (app) {
-      app.textContent = "โหลดข้อมูลคำศัพท์ไม่สำเร็จ ลองเปิดใหม่อีกครั้ง";
-    }
+    const message = "โหลดข้อมูลคำศัพท์ไม่สำเร็จ ลองเปิดใหม่อีกครั้ง";
+    if (app) app.textContent = message;
+    window.__WORD_POP_LEGACY_ERROR__ = message;
+    window.__WORD_POP_LEGACY_BOOTSTRAPPING__ = false;
+    window.dispatchEvent(new CustomEvent("wordpop:legacy-error", {
+      detail: { message: message }
+    }));
     return;
   }
 
@@ -38,13 +50,70 @@
     { level: 9, minXp: 3700, title: "ราชันแห่งภาษา" },
     { level: 10, minXp: 5000, title: "ตำนานสูงสุด" }
   ];
+  const PROFILE_ACHIEVEMENTS = [
+    { id: "xp-100", title: "ประกายแรก", description: "สะสม XP ให้ครบ 100 แต้ม", icon: "sparkles", metric: "xp", target: 100, unit: "XP" },
+    { id: "streak-3", title: "มุ่งมั่น 3 วัน", description: "ฝึกต่อเนื่องให้ครบ 3 วัน", icon: "flame", metric: "bestStreak", target: 3, unit: "วัน" },
+    { id: "quiz-5", title: "นักล่าคำ", description: "จบเกมล่าคำศัพท์ให้ครบ 5 รอบ", icon: "target", metric: "quizRounds", target: 5, unit: "รอบ" },
+    { id: "correct-50", title: "มือแม่น", description: "ตอบคำถามถูกสะสม 50 ข้อ", icon: "check", metric: "correct", target: 50, unit: "ข้อ" },
+    { id: "mastered-25", title: "รู้จัก 25 คำ", description: "ฝึกคำศัพท์จนจำได้แม่น 25 คำ", icon: "book", metric: "mastered", target: 25, unit: "คำ" },
+    { id: "lists-3", title: "คนจัดหมวด", description: "สร้างรายการคำศัพท์ของตัวเอง 3 รายการ", icon: "folder", metric: "lists", target: 3, unit: "รายการ" },
+    { id: "topic-badges-3", title: "นักสะสมป้าย", description: "เชี่ยวชาญคำศัพท์จนได้ป้ายหัวข้อ 3 ป้าย", icon: "medal", metric: "topicBadges", target: 3, unit: "ป้าย" },
+    { id: "level-5", title: "เซียนคำศัพท์", description: "สะสม 850 XP เพื่อขึ้นสู่เลเวล 5", icon: "shield-star", metric: "xp", target: 850, unit: "XP" }
+  ];
+  const PROFILE_ACHIEVEMENT_IDS = new Set(
+    PROFILE_ACHIEVEMENTS.map((achievement) => achievement.id)
+  );
   const QUIZ_LENGTH = 10;
   const LEARNING_QUIZ_LENGTH = 10;
+  const QUIZ_LENGTH_OPTIONS = [5, 10, 20];
+  const DEFAULT_QUIZ_LENGTH = 10;
   const LEARNING_PASS_SCORE = 7;
+  const LEARNING_GAME_LIVES = 3;
+  const LEARNING_TIME_ATTACK_SECONDS = 15;
+  const LEARNING_GAME_MODES = {
+    choice: { id: "choice", title: "Choose the Answer", thai: "เลือกคำตอบ", copy: "เลือกคำตอบที่ถูกต้องจาก 4 ตัวเลือก", icon: "target" },
+    fill: { id: "fill", title: "Fill the Gap", thai: "เติมคำ", copy: "พิมพ์คำที่หายไปให้ประโยคสมบูรณ์", icon: "pencil" },
+    sentence: { id: "sentence", title: "Sentence Builder", thai: "เรียงประโยค", copy: "เรียงคำให้กลายเป็นประโยคที่ถูกต้อง", icon: "grid" },
+    matching: { id: "matching", title: "Word Matching", thai: "จับคู่คำ", copy: "จับคู่โครงสร้างไวยากรณ์กับคำอธิบาย", icon: "swap" },
+    detective: { id: "detective", title: "Grammar Detective", thai: "นักสืบไวยากรณ์", copy: "หาประโยคที่มีข้อผิดพลาด", icon: "eye" },
+    timeAttack: { id: "timeAttack", title: "Time Attack", thai: "ท้าทายจับเวลา", copy: "ตอบก่อนหมดเวลา 15 วินาที", icon: "clock" }
+  };
   const QUIZ_SECONDS = 12;
   const MATCH_PAIRS = 5;
   const FLASH_SESSION_SIZE = 10;
-  const DAILY_CHALLENGE_BONUS_XP = 20;
+  const DAILY_QUESTS = [
+    {
+      id: "xp50",
+      title: "เก็บ 50 XP วันนี้",
+      hint: "สะสม XP ที่ได้วันนี้ให้ครบ 50",
+      metric: "xp",
+      target: 50,
+      unit: "XP",
+      reward: 10,
+      icon: "sparkles"
+    },
+    {
+      id: "rounds2",
+      title: "จบควิซ 2 รอบ",
+      hint: "เล่นควิซให้จบ 2 รอบวันนี้",
+      metric: "rounds",
+      target: 2,
+      unit: "รอบ",
+      reward: 15,
+      icon: "target"
+    },
+    {
+      id: "correct10",
+      title: "ตอบถูก 10 ข้อ",
+      hint: "ตอบคำถามในควิซถูก 10 ข้อวันนี้",
+      metric: "correct",
+      target: 10,
+      unit: "ข้อ",
+      reward: 20,
+      icon: "pencil"
+    }
+  ];
+  const DAILY_QUEST_IDS = DAILY_QUESTS.map((quest) => quest.id);
   const LEARN_VOCAB_LEVEL_TARGET = 6;
   const HISTORY_DAYS = 7;
   const WEEKDAY_SHORT_TH = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
@@ -58,13 +127,13 @@
     "วันเสาร์"
   ];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 46;
-  const BANK_URL = "/legacy/vocabulary-source.json";
+  const FAMILY_CATALOG_URL = "/legacy/word-families.json";
   const SCREEN_TRANSITION_MS = 360;
   const MODAL_CLOSE_MS = 190;
-  const SETTINGS_CLOSE_MS = 170;
   const NAV_GUARD_MS = 360;
   const STAGGER_CAP = 7;
   const LIST_NAME_MAX_LENGTH = 40;
+  const WORD_NOTE_MAX_LENGTH = 240;
   const LIST_TONE_CLASSES = [
     "list-tone-yellow",
     "list-tone-pink",
@@ -123,6 +192,12 @@
       label: "พิมพ์คำตอบ",
       hint: "เห็นความหมายไทยแล้วพิมพ์คำภาษาอังกฤษ",
       icon: "pencil"
+    },
+    dictation: {
+      id: "dictation",
+      label: "ฟังแล้วพิมพ์",
+      hint: "ฟังเสียงคำแล้วพิมพ์คำภาษาอังกฤษ",
+      icon: "headphones-pencil"
     }
   };
 
@@ -362,8 +437,17 @@
   let words = seedWords.slice();
   let wordById = new Map(words.map((word) => [word.id, word]));
   let bankLoading = false;
-  let bankLoaded = false;
+  let bankLoaded = true;
   let bankFailed = false;
+  let familyCatalog = [];
+  let familyById = new Map();
+  let familyCatalogLoading = false;
+  let familyCatalogLoaded = false;
+  let familyCatalogError = "";
+  let familySearchQuery = "";
+  let currentFamilyId = null;
+  let familyChallengeSession = null;
+  let wordDetailOrigin = { screen: "search" };
 
   const categories = DATA.categories;
   const categoryById = new Map(
@@ -413,6 +497,31 @@
     weeklyDetailSessions: $("#weekly-detail-sessions"),
     weeklyDetailWords: $("#weekly-detail-words"),
     openProgress: $("#open-progress"),
+    openAchievements: $("#open-achievements"),
+    achievementProfileCount: $("#achievement-profile-count"),
+    achievementsBack: $("#achievements-back"),
+    achievementsTitle: $("#achievements-title"),
+    achievementUnlockedCount: $("#achievement-unlocked-count"),
+    achievementTotalCount: $("#achievement-total-count"),
+    achievementOverviewNote: $("#achievement-overview-note"),
+    achievementLevelTitle: $("#achievement-level-title"),
+    achievementLevelNumber: $("#achievement-level-number"),
+    achievementXpValue: $("#achievement-xp-value"),
+    achievementLevelNext: $("#achievement-level-next"),
+    achievementLevelPercent: $("#achievement-level-percent"),
+    achievementLevelProgress: $("#achievement-level-progress"),
+    achievementLevelFill: $("#achievement-level-fill"),
+    achievementGridCount: $("#achievement-grid-count"),
+    achievementGrid: $("#achievement-grid"),
+    achievementTopicCount: $("#achievement-topic-count"),
+    achievementTopicBadges: $("#achievement-topic-badges"),
+    achievementShareDialog: $("#achievement-share-dialog"),
+    achievementShareClose: $("#achievement-share-close"),
+    achievementShareImage: $("#achievement-share-image"),
+    achievementShareStatus: $("#achievement-share-status"),
+    achievementShareError: $("#achievement-share-error"),
+    achievementShareSend: $("#achievement-share-send"),
+    achievementShareDownload: $("#achievement-share-download"),
     progressTitle: $("#progress-title"),
     progressMonthPrev: $("#progress-month-prev"),
     progressMonthNext: $("#progress-month-next"),
@@ -456,6 +565,7 @@
     learnAchievementCount: $("#learn-achievement-count"),
     learnAchievements: $("#learn-achievements"),
     learnModules: $("#learn-modules"),
+    learnModuleCount: $("#learn-module-count"),
     learnModulePanel: $("#learn-module-panel"),
     learnModuleIcon: $("#learn-module-icon"),
     learnModuleIconUse: $("#learn-module-icon-use"),
@@ -469,6 +579,13 @@
     learnModuleStart: $("#learn-module-start"),
     learnModuleExamStart: $("#learn-module-exam-start"),
     learnModuleExamStatus: $("#learn-module-exam-status"),
+    learnModuleActions: $("#learn-module-actions"),
+    learnGrammarGame: $("#learn-grammar-game"),
+    learnGrammarStages: $("#learn-grammar-stages"),
+    learnGrammarStageProgress: $("#learn-grammar-stage-progress"),
+    learnGrammarGameModes: $("#learn-grammar-game-modes"),
+    learnGrammarGameStart: $("#learn-grammar-game-start"),
+    learnGrammarStageHelp: $("#learn-grammar-stage-help"),
     learnModuleItems: $("#learn-module-items"),
     learnVocabularyList: $("#learn-vocabulary-list"),
     learnLessonPanel: $("#learn-lesson-panel"),
@@ -479,9 +596,22 @@
     learnQuestionLevel: $("#learn-question-level"),
     learnQuestionProgress: $("#learn-question-progress"),
     learnQuestionProgressFill: $("#learn-question-progress-fill"),
+    learnGameStatus: $("#learn-game-status"),
+    learnGameScore: $("#learn-game-score"),
+    learnGameCombo: $("#learn-game-combo"),
+    learnGameComboCount: $("#learn-game-combo-count"),
+    learnGameHearts: $("#learn-game-hearts"),
+    learnTimeAttack: $("#learn-time-attack"),
+    learnTimeAttackValue: $("#learn-time-attack-value"),
+    learnTimeAttackTrack: $("#learn-time-attack-track"),
+    learnTimeAttackFill: $("#learn-time-attack-fill"),
+    learnQuestionCard: $("#learn-question-card"),
     learnQuestionKicker: $("#learn-question-kicker"),
     learnQuestionTitle: $("#learn-question-title"),
     learnQuestionHint: $("#learn-question-hint"),
+    learnQuestionError: $("#learn-question-error"),
+    learnQuestionErrorCopy: $("#learn-question-error-copy"),
+    learnQuestionErrorBack: $("#learn-question-error-back"),
     learnListenRow: $("#learn-listen-row"),
     learnAudioButton: $("#learn-audio-button"),
     learnAnswerMode: $("#learn-answer-mode"),
@@ -514,13 +644,16 @@
     learnResultScore: $("#learn-result-score"),
     learnResultAccuracy: $("#learn-result-accuracy"),
     learnResultXp: $("#learn-result-xp"),
+    learnResultPoints: $("#learn-result-points"),
+    learnResultCombo: $("#learn-result-combo"),
     learnResultReview: $("#learn-result-review"),
     learnResultMissed: $("#learn-result-missed"),
     learnResultRepeat: $("#learn-result-repeat"),
+    learnResultReviewErrors: $("#learn-result-review-errors"),
     learnResultModule: $("#learn-result-module"),
     openLibrary: $("#open-library"),
     libraryEntryCount: $("#library-entry-count"),
-    dailyChallenge: $("#daily-challenge"),
+    dailyQuests: $("#daily-quests"),
     missedReview: $("#missed-review"),
     dueReview: $("#due-review"),
     libraryTitle: $("#library-title"),
@@ -553,6 +686,42 @@
     wordDetailTitle: $("#word-detail-title"),
     wordDetailBack: $("#word-detail-back"),
     wordDetailContent: $("#word-detail-content"),
+    familyEntryCount: $("#family-entry-count"),
+    familiesCountPill: $("#families-count-pill"),
+    familySearchInput: $("#family-search-input"),
+    familyStatus: $("#family-status"),
+    familyRetry: $("#family-retry"),
+    familyList: $("#family-list"),
+    familyLoadMore: $("#family-load-more"),
+    familyEmpty: $("#family-empty"),
+    familyEmptyTitle: $("#family-empty-title"),
+    familyEmptyCopy: $("#family-empty-copy"),
+    familyTitle: $("#family-title"),
+    familyDetailCount: $("#family-detail-count"),
+    familyDetailContent: $("#family-detail-content"),
+    familyBack: $("#family-back"),
+    familyChallengeBack: $("#family-challenge-back"),
+    familyChallengePanel: $("#family-challenge-panel"),
+    familyChallengeTitle: $("#family-challenge-title"),
+    familyChallengeXp: $("#family-challenge-xp"),
+    familyChallengeProgressLabel: $("#family-challenge-progress-label"),
+    familyChallengeRoot: $("#family-challenge-root"),
+    familyChallengeProgress: $("#family-challenge-progress"),
+    familyChallengeProgressFill: $("#family-challenge-progress-fill"),
+    familyChallengePrompt: $("#family-challenge-prompt"),
+    familyChallengeOptions: $("#family-challenge-options"),
+    familyChallengeFeedback: $("#family-challenge-feedback"),
+    familyChallengeFeedbackTitle: $("#family-challenge-feedback-title"),
+    familyChallengeFeedbackCopy: $("#family-challenge-feedback-copy"),
+    familyChallengeNext: $("#family-challenge-next"),
+    familyChallengeResult: $("#family-challenge-result"),
+    familyChallengeResultTitle: $("#family-challenge-result-title"),
+    familyChallengeResultCopy: $("#family-challenge-result-copy"),
+    familyChallengeRetry: $("#family-challenge-retry"),
+    familyChallengeReturn: $("#family-challenge-return"),
+    familyProgressEntry: $("#family-progress-entry"),
+    familyProgressRounds: $("#family-progress-rounds"),
+    familyProgressAccuracy: $("#family-progress-accuracy"),
     openFavorites: $("#open-favorites"),
     favoritesEntryCount: $("#favorites-entry-count"),
     favoritesTitle: $("#favorites-title"),
@@ -610,7 +779,10 @@
     difficultyOptions: $("#difficulty-options"),
     quizModeOptions: $("#quiz-mode-options"),
     quizRunModeOptions: $("#quiz-run-mode-options"),
+    quizLengthOptions: $("#quiz-length-options"),
+    quizLengthHint: $("#quiz-length-hint"),
     quizRunModeBadge: $("#start-quiz .mode-badge"),
+    sentenceRunBadge: $("#start-sentence .mode-badge"),
     startQuiz: $("#start-quiz"),
     startFlash: $("#start-flash"),
     startMatch: $("#start-match"),
@@ -684,6 +856,7 @@
     quizOptions: $("#quiz-options"),
     quizTypedForm: $("#quiz-typed-form"),
     quizAnswerInput: $("#quiz-answer-input"),
+    quizAnswerHelp: $("#quiz-answer-help"),
     quizAnswerError: $("#quiz-answer-error"),
     quizHintButton: $("#quiz-hint-button"),
     quizHintText: $("#quiz-hint-text"),
@@ -715,6 +888,7 @@
     flashMeaning: $("#flash-meaning"),
     flashExampleEn: $("#flash-example-en"),
     flashExampleTh: $("#flash-example-th"),
+    flashNote: $("#flash-note"),
     flashAudio: $("#flash-audio"),
     flashFlip: $("#flash-flip"),
     flashActions: $("#flash-actions"),
@@ -815,27 +989,6 @@
     return array;
   }
 
-  function hashSeed(text) {
-    let hash = 2166136261;
-    const value = String(text || "");
-    for (let index = 0; index < value.length; index += 1) {
-      hash ^= value.charCodeAt(index);
-      hash = Math.imul(hash, 16777619);
-    }
-    return hash >>> 0;
-  }
-
-  function createSeededRandom(seedText) {
-    let seed = hashSeed(seedText);
-    return function () {
-      seed = (seed + 0x6d2b79f5) >>> 0;
-      let value = seed;
-      value = Math.imul(value ^ (value >>> 15), value | 1);
-      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
   function uniqueWords(list) {
     const seen = new Set();
     const result = [];
@@ -899,16 +1052,28 @@
     return QUIZ_RUN_MODES[state.quizRunMode] || QUIZ_RUN_MODES.standard;
   }
 
+  function normalizeQuizLength(value) {
+    const parsed = Math.floor(toNumber(value));
+    return QUIZ_LENGTH_OPTIONS.indexOf(parsed) !== -1
+      ? parsed
+      : DEFAULT_QUIZ_LENGTH;
+  }
+
+  function getConfiguredQuizLength() {
+    return normalizeQuizLength(state.quizLength);
+  }
+
   function quizRunCountLabel(available) {
     return getQuizRunMode().id === "endless"
       ? "ไม่จำกัด • หมดเวลาแล้วแพ้"
-      : Math.min(QUIZ_LENGTH, available) + " ข้อ";
+      : Math.min(getConfiguredQuizLength(), available) + " ข้อ";
   }
 
   function quizModeIcon(modeId) {
     if (modeId === "listening") return "headphones";
     if (modeId === "reverse") return "swap";
     if (modeId === "typed") return "pencil";
+    if (modeId === "dictation") return "headphones-pencil";
     return "target";
   }
 
@@ -956,305 +1121,125 @@
     });
   }
 
-  function mapSourceWord(item) {
-    if (!item || typeof item !== "object") return null;
+  function normalizeWordFamilyCatalog(data) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.families)) {
+      throw new Error("The word-family catalog has an invalid format.");
+    }
+    if (
+      data.license !== "CC0 1.0 Universal" ||
+      !data.audienceFilter ||
+      data.audienceFilter.content_rating !== "G" ||
+      Number(data.audienceFilter.sensitivity_minimum) !== 4 ||
+      Number(data.audienceFilter.kid_appropriate_minimum) !== 4
+    ) {
+      throw new Error("The word-family catalog did not pass its source and safety checks.");
+    }
 
-    const wordText = String(item.word || "").trim();
-    const legacyTranslation =
-      item.translations && item.translations.th
-        ? String(item.translations.th).trim()
-        : "";
-    const meaning = item.translation
-      ? String(item.translation).trim()
-      : legacyTranslation;
+    const seen = new Set();
+    return data.families
+      .map((entry) => {
+        if (!entry || typeof entry !== "object") return null;
+        const id = normalizeWord(entry.id);
+        const headword = normalizeWord(entry.headword);
+        if (
+          !id ||
+          id !== headword ||
+          !/^[a-z0-9-]+$/.test(id) ||
+          !wordById.has(id) ||
+          seen.has(id)
+        ) {
+          return null;
+        }
 
-    if (!wordText || !meaning) return null;
-
-    const phonetic = item.ipa ? String(item.ipa).trim() : "";
-    const level = LEVEL_IDS.indexOf(item.level) !== -1 ? item.level : "A2";
-    const rawCategories = Array.isArray(item.category)
-      ? item.category
-      : typeof item.category === "string" && item.category.trim()
-        ? [item.category]
-        : Array.isArray(item.cats)
-          ? item.cats
+        const relatives = Array.isArray(entry.members)
+          ? Array.from(new Set(entry.members.map(normalizeWord))).filter(
+              (member) => member && member !== id
+            )
           : [];
-    const topics = [];
-
-    rawCategories.forEach((categoryName) => {
-      const topic = CAT_TO_TOPIC[categoryName];
-      if (topic && topics.indexOf(topic) === -1) topics.push(topic);
-    });
-
-    if (!topics.length) {
-      topics.push(level === "A1" || level === "A2" ? "basics" : "work");
-    }
-
-    topics.sort(
-      (first, second) =>
-        TOPIC_PRIORITY.indexOf(first) - TOPIC_PRIORITY.indexOf(second)
-    );
-
-    const libraryTopics = [];
-    rawCategories.forEach((categoryName) => {
-      if (
-        LIBRARY_TOPIC_BY_ID.has(categoryName) &&
-        libraryTopics.indexOf(categoryName) === -1
-      ) {
-        libraryTopics.push(categoryName);
-      }
-    });
-
-    const lowerWord = wordText.toLowerCase();
-    if (
-      CAR_TOPIC_RE.test(lowerWord) &&
-      !CAR_TOPIC_EXCLUDE.has(lowerWord) &&
-      libraryTopics.indexOf("car") === -1
-    ) {
-      libraryTopics.push("car");
-    }
-    if (
-      SEA_TOPIC_RE.test(lowerWord) &&
-      !SEA_TOPIC_EXCLUDE.has(lowerWord) &&
-      libraryTopics.indexOf("sea") === -1
-    ) {
-      libraryTopics.push("sea");
-    }
-    if (!libraryTopics.length) {
-      libraryTopics.push(level === "A1" || level === "A2" ? "daily" : "academic");
-    }
-
-    const exampleItem =
-      Array.isArray(item.examples) && item.examples.length
-        ? item.examples[0]
-        : null;
-    const example = item.example
-      ? String(item.example).trim()
-      : exampleItem && exampleItem.en
-        ? String(exampleItem.en).trim()
-        : "";
-    const exampleTh = item.example_translation
-      ? String(item.example_translation).trim()
-      : exampleItem &&
-          exampleItem.translations &&
-          exampleItem.translations.th
-        ? String(exampleItem.translations.th).trim()
-        : "";
-
-    return {
-      id: wordText.toLowerCase(),
-      word: wordText,
-      meaning: meaning,
-      phonetic: phonetic,
-      example: example,
-      exampleTh: exampleTh,
-      category: topics[0],
-      topics: topics,
-      libraryTopics: libraryTopics,
-      level: level,
-      pos: String(item.part_of_speech || item.pos || "").trim()
-    };
+        if (!relatives.length) return null;
+        seen.add(id);
+        return { id: id, headword: id, members: [id, ...relatives.sort()] };
+      })
+      .filter(Boolean)
+      .sort((first, second) => first.id.localeCompare(second.id, "en"));
   }
 
-  async function loadVocabularyBank() {
-    if (bankLoading || bankLoaded) return;
-
-    if (typeof window.fetch !== "function") {
-      bankFailed = true;
-      updateBankStatus();
-      if (activeScreen === "search") renderVocabularySearch();
-      return;
-    }
-
-    bankLoading = true;
-    bankFailed = false;
-    updateBankStatus();
-
-    const controller =
-      typeof window.AbortController === "function"
-        ? new window.AbortController()
-        : null;
-    const timeoutId = controller
-      ? window.setTimeout(() => {
-          try {
-            controller.abort();
-          } catch (error) {
-            // The fallback bank is still usable.
-          }
-        }, 25000)
-      : null;
+  async function loadWordFamilyCatalog() {
+    if (familyCatalogLoading || familyCatalogLoaded) return;
+    familyCatalogLoading = true;
+    familyCatalogError = "";
+    updateFamilyCatalogStatus();
 
     try {
-      const response = await window.fetch(BANK_URL, {
-        cache: "force-cache",
-        signal: controller ? controller.signal : undefined
+      if (typeof window.fetch !== "function") {
+        throw new Error("This browser cannot load the word-family catalog.");
+      }
+      const response = await window.fetch(FAMILY_CATALOG_URL, {
+        cache: "no-cache"
       });
-
       if (!response.ok) {
-        throw new Error("Vocabulary bank HTTP " + response.status);
+        throw new Error("Word-family catalog HTTP " + response.status);
       }
-
       const data = await response.json();
-
-      if (!Array.isArray(data) || data.length < 3000) {
-        throw new Error("Vocabulary bank is too small");
+      familyCatalog = normalizeWordFamilyCatalog(data);
+      if (!familyCatalog.length) {
+        throw new Error("No safe word families match the built-in starter deck.");
       }
+      familyById = new Map(familyCatalog.map((family) => [family.id, family]));
+      familyCatalogLoaded = true;
+      state.familyProgress = normalizeFamilyProgress(state.familyProgress);
 
-      const merged = new Map();
-
-      data.forEach((item) => {
-        const mapped = mapSourceWord(item);
-        if (mapped) merged.set(mapped.id, mapped);
-      });
-
-      if (merged.size < 3000) {
-        throw new Error("Vocabulary bank mapping failed");
+      if (activeScreen === "family" && !familyById.has(currentFamilyId)) {
+        currentFamilyId = null;
+        showScreen("families", { history: "replace", direction: "back" });
       }
-
-      seedWords.forEach((seed) => {
-        const source = merged.get(seed.id);
-        const libraryTopicSet = new Set(
-          source && Array.isArray(source.libraryTopics)
-            ? source.libraryTopics
-            : []
-        );
-        seedLibraryTopics(seed).forEach((topicId) =>
-          libraryTopicSet.add(topicId)
-        );
-
-        merged.set(seed.id, {
-          id: seed.id,
-          word: seed.word,
-          meaning: seed.meaning,
-          phonetic: seed.phonetic || (source ? source.phonetic : ""),
-          example: seed.example || (source ? source.example : ""),
-          exampleTh: seed.exampleTh || (source ? source.exampleTh : ""),
-          category: seed.category,
-          topics: [seed.category],
-          libraryTopics: Array.from(libraryTopicSet),
-          level: seed.level || (source ? source.level : "A2"),
-          pos: seed.pos || (source ? source.pos : "")
-        });
-      });
-
-      words = Array.from(merged.values());
-      wordById = new Map(words.map((word) => [word.id, word]));
-      bankLoading = false;
-      bankLoaded = true;
-      bankFailed = false;
-
-      const newBadgesOnLoad = checkTopicBadges({
-        celebrate: false,
-        recordDate: false
-      });
-      let refreshedCurrentView = false;
-
-      if (activeScreen === "home") {
-        renderHome();
-        refreshedCurrentView = true;
-      } else if (activeScreen === "library") {
-        if (els.topicCarousel) {
-          libraryScrollLeft = els.topicCarousel.scrollLeft;
-        }
-        renderLibrary(true);
-        refreshedCurrentView = true;
-      } else if (activeScreen === "topic" && currentTopicId) {
-        const scrollY = window.scrollY;
-        renderTopicPage(currentTopicId);
-        window.requestAnimationFrame(() => {
-          window.scrollTo({
-            top: Math.max(
-              0,
-              Math.min(
-                scrollY,
-                document.documentElement.scrollHeight - window.innerHeight
-              )
-            ),
-            behavior: "auto"
-          });
-        });
-        refreshedCurrentView = true;
-      } else if (activeScreen === "favorites") {
-        renderFavorites();
-        refreshedCurrentView = true;
-      } else if (activeScreen === "search") {
-        renderVocabularySearch();
-        refreshedCurrentView = true;
-      } else if (
-        activeScreen === "learn" &&
-        (learnRoute.view === "hub" ||
-          learnRoute.view === "module" ||
-          learnRoute.view === "lesson")
+      if (
+        activeScreen === "family-challenge" &&
+        (!familyChallengeSession || !familyById.has(familyChallengeSession.familyId))
       ) {
-        renderLearningRoute();
-        refreshedCurrentView = true;
-      } else {
-        updateBankStatus();
+        currentFamilyId = null;
+        showScreen("families", { history: "replace", direction: "back" });
       }
 
-      if (newBadgesOnLoad.length) {
-        celebrateTopicBadges(newBadgesOnLoad);
-      } else if (refreshedCurrentView) {
-        showToast("คลังคำพร้อมแล้ว " + formatNumber(words.length) + " คำ");
+      renderFamilyProgressSummary();
+      if (activeScreen === "families") renderWordFamilies();
+      if (activeScreen === "family" && currentFamilyId) {
+        renderWordFamilyDetail(currentFamilyId);
+      }
+      if (activeScreen === "family-challenge" && familyChallengeSession) {
+        renderFamilyChallenge();
       }
     } catch (error) {
-      bankLoading = false;
-      bankFailed = true;
-      updateBankStatus();
-
-      if (activeScreen === "library") {
-        if (els.topicCarousel) {
-          libraryScrollLeft = els.topicCarousel.scrollLeft;
-        }
-        renderLibrary(true);
-      } else if (activeScreen === "topic" && currentTopicId) {
-        renderTopicPage(currentTopicId);
-      } else if (activeScreen === "home") {
-        renderHome();
-        showToast(
-          "ใช้คลังคำเริ่มต้น " +
-            formatNumber(words.length) +
-            " คำไปก่อนนะ"
-        );
-      } else if (activeScreen === "search") {
-        renderVocabularySearch();
-      }
+      familyCatalogError =
+        error && error.message ? error.message : "The word-family catalog could not be loaded.";
+      if (activeScreen === "families") renderWordFamilies();
+      if (activeScreen === "family") renderWordFamilyDetail(currentFamilyId);
     } finally {
-      if (timeoutId) window.clearTimeout(timeoutId);
+      familyCatalogLoading = false;
+      updateFamilyCatalogStatus();
+      syncFamilyEntryCount();
     }
   }
 
-  function normalizeDailyChallenge(raw) {
+  function normalizeDailyQuests(raw) {
     const today = todayKey();
-    const base = {
-      date: today,
-      completed: false,
-      score: 0,
-      total: 0,
-      bonusXp: 0
-    };
+    const base = { date: today, awarded: [] };
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
 
     const date = validDateKey(raw.date) ? raw.date : today;
-    if (raw.completed !== true) {
-      return {
-        date: date,
-        completed: false,
-        score: 0,
-        total: 0,
-        bonusXp: 0
-      };
+    const awarded = [];
+    if (Array.isArray(raw.awarded)) {
+      raw.awarded.forEach((id) => {
+        if (
+          typeof id === "string" &&
+          DAILY_QUEST_IDS.indexOf(id) !== -1 &&
+          awarded.indexOf(id) === -1
+        ) {
+          awarded.push(id);
+        }
+      });
     }
-
-    const total = Math.max(0, Math.floor(toNumber(raw.total)));
-    const score = Math.max(0, Math.floor(toNumber(raw.score)));
-    return {
-      date: date,
-      completed: true,
-      score: total > 0 ? Math.min(score, total) : score,
-      total: total,
-      bonusXp: Math.max(0, Math.floor(toNumber(raw.bonusXp)))
-    };
+    return { date: date, awarded: awarded };
   }
 
   function defaultState() {
@@ -1269,20 +1254,16 @@
       bestCombo: 0,
       mastery: {},
       reviewSchedule: {},
+      wordNotes: {},
       favorites: [],
       recentSearches: [],
       lists: [],
       missedWordIds: [],
       dailyHistory: {},
-      dailyChallenge: {
-        date: todayKey(),
-        completed: false,
-        score: 0,
-        total: 0,
-        bonusXp: 0
-      },
+      dailyQuests: { date: todayKey(), awarded: [] },
       topicBadges: [],
       topicBadgeDates: {},
+      achievementUnlockDates: {},
       soundOn: true,
       dailyGoal: DEFAULT_DAILY_GOAL,
       speechVoice: "",
@@ -1292,6 +1273,7 @@
       difficulty: "medium",
       quizMode: "text",
       quizRunMode: "standard",
+      quizLength: DEFAULT_QUIZ_LENGTH,
       learningLevel: "all",
       learningProgress: { lessons: {}, modules: {}, achievements: [] }
     };
@@ -1320,6 +1302,7 @@
 
     try {
       const next = Object.assign({}, base, parsed);
+      delete next.dailyChallenge;
 
       next.xp = Math.max(0, Math.floor(toNumber(next.xp)));
       next.todayXp = Math.max(0, Math.floor(toNumber(next.todayXp)));
@@ -1362,6 +1345,7 @@
       next.quizRunMode = QUIZ_RUN_MODES[next.quizRunMode]
         ? next.quizRunMode
         : "standard";
+      next.quizLength = normalizeQuizLength(next.quizLength);
       next.learningLevel = LEVEL_IDS.indexOf(parsed.learningLevel) !== -1
         ? parsed.learningLevel
         : "all";
@@ -1468,6 +1452,19 @@
         });
       }
 
+      next.wordNotes = {};
+      if (
+        parsed.wordNotes &&
+        typeof parsed.wordNotes === "object" &&
+        !Array.isArray(parsed.wordNotes)
+      ) {
+        Object.keys(parsed.wordNotes).forEach((wordId) => {
+          if (!wordId) return;
+          const note = normalizeWordNote(parsed.wordNotes[wordId]);
+          if (note) next.wordNotes[wordId] = note;
+        });
+      }
+
       next.recentSearches = normalizeRecentSearches(parsed.recentSearches);
 
       next.lists = [];
@@ -1541,6 +1538,23 @@
         });
       }
 
+      next.achievementUnlockDates = {};
+      if (
+        parsed.achievementUnlockDates &&
+        typeof parsed.achievementUnlockDates === "object" &&
+        !Array.isArray(parsed.achievementUnlockDates)
+      ) {
+        Object.keys(parsed.achievementUnlockDates).forEach((id) => {
+          const dateValue = parsed.achievementUnlockDates[id];
+          if (
+            PROFILE_ACHIEVEMENT_IDS.has(id) &&
+            validDateKey(dateValue)
+          ) {
+            next.achievementUnlockDates[id] = dateValue;
+          }
+        });
+      }
+
       next.dailyHistory = {};
       if (
         parsed.dailyHistory &&
@@ -1563,6 +1577,10 @@
             Math.floor(toNumber(rawEntry.sessions))
           );
           const words = Math.max(0, Math.floor(toNumber(rawEntry.words)));
+          const quizRounds = Math.max(
+            0,
+            Math.floor(toNumber(rawEntry.quizRounds))
+          );
           const hasQuizAnswerCounts =
             typeof rawEntry.quizCorrect === "number" &&
             Number.isFinite(rawEntry.quizCorrect) &&
@@ -1582,6 +1600,9 @@
             sessions: sessions,
             words: words
           };
+          if (quizRounds > 0) {
+            historyEntry.quizRounds = quizRounds;
+          }
           if (hasQuizAnswerCounts) {
             historyEntry.quizCorrect = quizCorrect;
             historyEntry.quizAttempted = quizAttempted;
@@ -1590,6 +1611,7 @@
             xp > 0 ||
             sessions > 0 ||
             words > 0 ||
+            quizRounds > 0 ||
             hasQuizAnswerCounts
           ) {
             next.dailyHistory[dateValue] = historyEntry;
@@ -1597,7 +1619,7 @@
         });
       }
 
-      next.dailyChallenge = normalizeDailyChallenge(parsed.dailyChallenge);
+      next.dailyQuests = normalizeDailyQuests(parsed.dailyQuests);
 
       if (next.todayDate === todayKey() && next.todayXp > 0) {
         const todayEntry = next.dailyHistory[next.todayDate] || {
@@ -1617,8 +1639,10 @@
 
   let state = loadState();
   let storageWarningShown = false;
+  let dailyQuestEvaluationLock = false;
 
   function saveState() {
+    const newlyUnlocked = claimProfileAchievements();
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (error) {
@@ -1626,6 +1650,15 @@
         storageWarningShown = true;
         showToast("เบราว์เซอร์ไม่ให้บันทึกความคืบหน้า");
       }
+    }
+
+    syncAchievementProfileCount();
+    if (newlyUnlocked.length) {
+      burstConfetti(40);
+      showToast(
+        "ปลดล็อกความสำเร็จ: " +
+          newlyUnlocked.map((achievement) => achievement.title).join(" • ")
+      );
     }
   }
 
@@ -1637,17 +1670,9 @@
       state.todayXp = 0;
     }
 
-    const dailyChallenge = normalizeDailyChallenge(state.dailyChallenge);
-    state.dailyChallenge =
-      dailyChallenge.date === today
-        ? dailyChallenge
-        : {
-            date: today,
-            completed: false,
-            score: 0,
-            total: 0,
-            bonusXp: 0
-          };
+    const dailyQuests = normalizeDailyQuests(state.dailyQuests);
+    state.dailyQuests =
+      dailyQuests.date === today ? dailyQuests : { date: today, awarded: [] };
 
     if (!state.lastActiveDate) {
       state.streak = 0;
@@ -1657,13 +1682,6 @@
     }
 
     saveState();
-  }
-
-  function dailyChallengeState() {
-    const today = todayKey();
-    const normalized = normalizeDailyChallenge(state.dailyChallenge);
-    if (normalized.date === today && normalized.completed) return normalized;
-    return { date: today, completed: false, score: 0, total: 0, bonusXp: 0 };
   }
 
   function masteryOf(wordId) {
@@ -1922,6 +1940,46 @@
     return state.favorites.indexOf(wordId) !== -1;
   }
 
+  function wordNoteText(wordId) {
+    if (
+      !state.wordNotes ||
+      typeof state.wordNotes !== "object" ||
+      Array.isArray(state.wordNotes)
+    ) {
+      return "";
+    }
+    const note = state.wordNotes[wordId];
+    return typeof note === "string" ? normalizeWordNote(note) : "";
+  }
+
+  function wordNoteIndicatorHtml(wordId) {
+    if (!wordNoteText(wordId)) return "";
+    return (
+      '<span class="word-note-indicator" aria-label="มีบันทึกส่วนตัว">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>' +
+      "โน้ต</span>"
+    );
+  }
+
+  function saveWordNote(wordId, value) {
+    if (!wordId || !wordById.has(wordId)) return false;
+    const note = normalizeWordNote(value);
+    if (
+      !state.wordNotes ||
+      typeof state.wordNotes !== "object" ||
+      Array.isArray(state.wordNotes)
+    ) {
+      state.wordNotes = {};
+    }
+    if (note) {
+      state.wordNotes[wordId] = note;
+    } else {
+      delete state.wordNotes[wordId];
+    }
+    saveState();
+    return note;
+  }
+
   function favoriteWords() {
     const list = [];
     state.favorites.forEach((id) => {
@@ -2054,6 +2112,13 @@
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, LIST_NAME_MAX_LENGTH);
+  }
+
+  function normalizeWordNote(value) {
+    if (typeof value !== "string") return "";
+    let note = value.replace(/\r\n?/g, "\n").trim().slice(0, WORD_NOTE_MAX_LENGTH);
+    if (/[\uD800-\uDBFF]$/.test(note)) note = note.slice(0, -1);
+    return note;
   }
 
   function listById(listId) {
@@ -2223,6 +2288,7 @@
     entry.xp = Math.max(0, Math.floor(toNumber(entry.xp)));
     entry.sessions = Math.max(0, Math.floor(toNumber(entry.sessions)));
     entry.words = Math.max(0, Math.floor(toNumber(entry.words)));
+    entry.quizRounds = Math.max(0, Math.floor(toNumber(entry.quizRounds)));
     return entry;
   }
 
@@ -2244,6 +2310,109 @@
 
     entry.quizAttempted = previousAttempted + attempted;
     entry.quizCorrect = previousCorrect + correct;
+  }
+
+  function dailyQuestStats() {
+    const today = todayKey();
+    const history =
+      state.dailyHistory &&
+      typeof state.dailyHistory === "object" &&
+      !Array.isArray(state.dailyHistory) &&
+      state.dailyHistory[today] &&
+      typeof state.dailyHistory[today] === "object" &&
+      !Array.isArray(state.dailyHistory[today])
+        ? state.dailyHistory[today]
+        : null;
+    const xpToday =
+      state.todayDate === today
+        ? Math.max(0, Math.floor(toNumber(state.todayXp)))
+        : 0;
+    const rounds = history
+      ? Math.max(0, Math.floor(toNumber(history.quizRounds)))
+      : 0;
+    const attempted = history
+      ? Math.max(0, Math.floor(toNumber(history.quizAttempted)))
+      : 0;
+    const correct = history
+      ? Math.min(
+          attempted,
+          Math.max(0, Math.floor(toNumber(history.quizCorrect)))
+        )
+      : 0;
+    return { xp: xpToday, rounds: rounds, correct: correct };
+  }
+
+  function dailyQuestEntries() {
+    const today = todayKey();
+    const normalized = normalizeDailyQuests(state.dailyQuests);
+    state.dailyQuests =
+      normalized.date === today ? normalized : { date: today, awarded: [] };
+    const awarded = state.dailyQuests.awarded;
+    const stats = dailyQuestStats();
+    return DAILY_QUESTS.map((quest) => {
+      const raw = Math.max(0, Math.floor(toNumber(stats[quest.metric])));
+      return {
+        id: quest.id,
+        title: quest.title,
+        hint: quest.hint,
+        icon: quest.icon,
+        unit: quest.unit,
+        target: quest.target,
+        reward: quest.reward,
+        current: Math.min(quest.target, raw),
+        complete: raw >= quest.target,
+        awarded: awarded.indexOf(quest.id) !== -1
+      };
+    });
+  }
+
+  function evaluateDailyQuests(options) {
+    if (dailyQuestEvaluationLock) return [];
+    const opts = options || {};
+    dailyQuestEvaluationLock = true;
+    const awardedNow = [];
+    try {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        dailyQuestEntries().forEach((quest) => {
+          if (!quest.complete || quest.awarded) return;
+          if (state.dailyQuests.awarded.indexOf(quest.id) === -1) {
+            state.dailyQuests.awarded.push(quest.id);
+          }
+          awardedNow.push(quest);
+          changed = true;
+          awardXp(quest.reward, { skipDailyQuests: true });
+        });
+      }
+    } finally {
+      dailyQuestEvaluationLock = false;
+    }
+
+    if (awardedNow.length) {
+      saveState();
+      if (!opts.silent) {
+        const totalReward = awardedNow.reduce(
+          (sum, quest) => sum + quest.reward,
+          0
+        );
+        showToast(
+          awardedNow.length === 1
+            ? "ทำภารกิจ “" +
+                awardedNow[0].title +
+                "” สำเร็จ! +" +
+                formatNumber(awardedNow[0].reward) +
+                " XP"
+            : "ทำภารกิจรายวันครบ " +
+                awardedNow.length +
+                " อย่าง! +" +
+                formatNumber(totalReward) +
+                " XP"
+        );
+      }
+    }
+
+    return awardedNow;
   }
 
   function dailyQuizAccuracy(entry) {
@@ -2706,8 +2875,25 @@
     progressMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     selectedProgressDate = todayKey(now);
     showScreen("progress", { history: "push", direction: "forward" });
+    normalizeState();
+    evaluateDailyQuests();
+    renderGoal();
+    renderDailyQuestsCard();
     renderMonthlyProgress();
     focusElementSoon(els.progressTitle);
+  }
+
+  function openAchievements() {
+    showScreen("achievements", { history: "push", direction: "forward" });
+    normalizeState();
+    renderAchievements();
+    focusElementSoon(els.achievementsTitle);
+  }
+
+  function returnToProfileFromAchievements() {
+    if (!goBackTo((entry) => entry.screen === "progress")) {
+      openProgress();
+    }
   }
 
   function changeProgressMonth(offset) {
@@ -2759,6 +2945,653 @@
     };
   }
 
+  function bestPracticeStreak() {
+    const history =
+      state.dailyHistory &&
+      typeof state.dailyHistory === "object" &&
+      !Array.isArray(state.dailyHistory)
+        ? state.dailyHistory
+        : {};
+    const activeDates = Object.keys(history)
+      .filter((dateValue) => {
+        if (!validDateKey(dateValue)) return false;
+        const entry = history[dateValue];
+        return (
+          entry &&
+          typeof entry === "object" &&
+          (toNumber(entry.xp) > 0 ||
+            toNumber(entry.sessions) > 0 ||
+            toNumber(entry.words) > 0)
+        );
+      })
+      .sort((left, right) => dayIndex(left) - dayIndex(right));
+    let best = 0;
+    let current = 0;
+    let previousDay = null;
+
+    activeDates.forEach((dateValue) => {
+      const index = dayIndex(dateValue);
+      current = previousDay !== null && index === previousDay + 1 ? current + 1 : 1;
+      best = Math.max(best, current);
+      previousDay = index;
+    });
+
+    return Math.max(best, Math.max(0, Math.floor(toNumber(state.streak))));
+  }
+
+  function achievementMetricValue(achievement) {
+    if (achievement.metric === "xp") {
+      return Math.max(0, Math.floor(toNumber(state.xp)));
+    }
+    if (achievement.metric === "bestStreak") return bestPracticeStreak();
+    if (achievement.metric === "quizRounds") {
+      const history = state.dailyHistory || {};
+      return Object.keys(history).reduce((total, dateValue) => {
+        const entry = history[dateValue];
+        return (
+          total +
+          (entry && typeof entry === "object"
+            ? Math.max(0, Math.floor(toNumber(entry.quizRounds)))
+            : 0)
+        );
+      }, 0);
+    }
+    if (achievement.metric === "correct") {
+      return Math.max(0, Math.floor(toNumber(state.totalCorrect)));
+    }
+    if (achievement.metric === "mastered") return masteredCount();
+    if (achievement.metric === "lists") {
+      return Array.isArray(state.lists) ? state.lists.length : 0;
+    }
+    if (achievement.metric === "topicBadges") return earnedTopicBadges().length;
+    return 0;
+  }
+
+  function claimProfileAchievements() {
+    if (
+      !state.achievementUnlockDates ||
+      typeof state.achievementUnlockDates !== "object" ||
+      Array.isArray(state.achievementUnlockDates)
+    ) {
+      state.achievementUnlockDates = {};
+    }
+
+    const newlyUnlocked = [];
+    PROFILE_ACHIEVEMENTS.forEach((achievement) => {
+      if (state.achievementUnlockDates[achievement.id]) return;
+      if (achievementMetricValue(achievement) < achievement.target) return;
+      state.achievementUnlockDates[achievement.id] = todayKey();
+      newlyUnlocked.push(achievement);
+    });
+    return newlyUnlocked;
+  }
+
+  function syncAchievementProfileCount() {
+    if (!els.achievementProfileCount) return;
+    const unlocked = PROFILE_ACHIEVEMENTS.filter(
+      (achievement) =>
+        state.achievementUnlockDates &&
+        validDateKey(state.achievementUnlockDates[achievement.id])
+    ).length;
+    const label = unlocked + "/" + PROFILE_ACHIEVEMENTS.length;
+    els.achievementProfileCount.textContent = label;
+    els.achievementProfileCount.setAttribute(
+      "aria-label",
+      "ปลดล็อกแล้ว " + unlocked + " จาก " + PROFILE_ACHIEVEMENTS.length
+    );
+  }
+
+  function formatAchievementDate(dateValue) {
+    const parts = String(dateValue).split("-").map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2], 12);
+    try {
+      return new Intl.DateTimeFormat("th-TH", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(date);
+    } catch (error) {
+      return dateValue;
+    }
+  }
+
+  function roundAchievementCanvasRect(context, x, y, width, height, radius) {
+    const corner = Math.min(radius, width / 2, height / 2);
+    context.beginPath();
+    context.moveTo(x + corner, y);
+    context.lineTo(x + width - corner, y);
+    context.quadraticCurveTo(x + width, y, x + width, y + corner);
+    context.lineTo(x + width, y + height - corner);
+    context.quadraticCurveTo(
+      x + width,
+      y + height,
+      x + width - corner,
+      y + height
+    );
+    context.lineTo(x + corner, y + height);
+    context.quadraticCurveTo(x, y + height, x, y + height - corner);
+    context.lineTo(x, y + corner);
+    context.quadraticCurveTo(x, y, x + corner, y);
+    context.closePath();
+  }
+
+  function wrapAchievementCanvasText(context, value, maxWidth) {
+    const words = String(value).trim().split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    const segmenter =
+      typeof Intl.Segmenter === "function"
+        ? new Intl.Segmenter("th", { granularity: "grapheme" })
+        : null;
+
+    words.forEach((word) => {
+      const candidate = line ? line + " " + word : word;
+      if (context.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+        return;
+      }
+      if (line) lines.push(line);
+      line = "";
+
+      if (context.measureText(word).width <= maxWidth) {
+        line = word;
+        return;
+      }
+
+      const parts = segmenter
+        ? Array.from(segmenter.segment(word), (item) => item.segment)
+        : Array.from(word);
+      parts.forEach((part) => {
+        const next = line + part;
+        if (line && context.measureText(next).width > maxWidth) {
+          lines.push(line);
+          line = part;
+        } else {
+          line = next;
+        }
+      });
+    });
+
+    if (line) lines.push(line);
+    return lines.length ? lines : [""];
+  }
+
+  function loadAchievementShareIcon(achievement) {
+    const symbol = document.getElementById("i-" + achievement.icon);
+    if (!symbol) return Promise.resolve(null);
+
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#191830" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      symbol.innerHTML +
+      "</svg>";
+    const iconUrl = window.URL.createObjectURL(
+      new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
+    );
+
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Achievement icon could not load"));
+      image.src = iconUrl;
+    }).finally(() => window.URL.revokeObjectURL(iconUrl));
+  }
+
+  async function buildAchievementShareImage(achievement, dateValue) {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is not available");
+
+    const colors = ["#FFD64A", "#B8E66B", "#F3A9CE", "#B8CCFF"];
+    const colorIndex = Math.max(0, PROFILE_ACHIEVEMENTS.indexOf(achievement)) % colors.length;
+    const accent = colors[colorIndex];
+
+    context.fillStyle = "#FFF4D8";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#F9E9C6";
+    context.beginPath();
+    context.arc(1015, 165, 94, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#E7EDFF";
+    context.beginPath();
+    context.arc(64, 1210, 84, 0, Math.PI * 2);
+    context.fill();
+
+    roundAchievementCanvasRect(context, 68, 78, 944, 1202, 48);
+    context.fillStyle = "#191830";
+    context.fill();
+    roundAchievementCanvasRect(context, 68, 60, 944, 1202, 48);
+    context.fillStyle = "#FFFCF3";
+    context.fill();
+    context.lineWidth = 8;
+    context.strokeStyle = "#191830";
+    context.stroke();
+
+    roundAchievementCanvasRect(context, 104, 98, 872, 350, 38);
+    context.fillStyle = accent;
+    context.fill();
+    context.lineWidth = 5;
+    context.strokeStyle = "#191830";
+    context.stroke();
+
+    roundAchievementCanvasRect(context, 414, 151, 252, 252, 42);
+    context.fillStyle = "#FFF9E9";
+    context.fill();
+    context.lineWidth = 6;
+    context.strokeStyle = "#191830";
+    context.stroke();
+
+    const iconImage = await loadAchievementShareIcon(achievement);
+    if (iconImage) context.drawImage(iconImage, 472, 209, 136, 136);
+
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#4D4A63";
+    context.font = '700 42px Kanit, "Noto Sans Thai", sans-serif';
+    context.fillText("ความสำเร็จ", 540, 526);
+
+    context.fillStyle = "#191830";
+    context.font = '800 72px Kanit, "Noto Sans Thai", sans-serif';
+    const titleLines = wrapAchievementCanvasText(context, achievement.title, 820);
+    const titleCenterY = titleLines.length > 1 ? 640 : 670;
+    titleLines.forEach((line, index) => {
+      context.fillText(
+        line,
+        540,
+        titleCenterY + (index - (titleLines.length - 1) / 2) * 86
+      );
+    });
+
+    context.fillStyle = "#555267";
+    context.font = '500 42px "Noto Sans Thai", Kanit, sans-serif';
+    const descriptionLines = wrapAchievementCanvasText(
+      context,
+      achievement.description,
+      820
+    );
+    const descriptionCenterY = titleLines.length > 1 ? 856 : 832;
+    descriptionLines.forEach((line, index) => {
+      context.fillText(
+        line,
+        540,
+        descriptionCenterY + (index - (descriptionLines.length - 1) / 2) * 60
+      );
+    });
+
+    const dateText = "ปลดล็อกเมื่อ " + formatAchievementDate(dateValue);
+    roundAchievementCanvasRect(context, 160, 1058, 760, 104, 52);
+    context.fillStyle = "#E9F7D5";
+    context.fill();
+    context.lineWidth = 4;
+    context.strokeStyle = "#191830";
+    context.stroke();
+    context.fillStyle = "#315819";
+    context.font = '700 38px "Noto Sans Thai", Kanit, sans-serif';
+    context.fillText(dateText, 540, 1110, 700);
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Achievement image could not be created"));
+      }, "image/png");
+    });
+  }
+
+  function achievementShareFilename(achievement) {
+    return "word-pop-achievement-" + achievement.id + ".png";
+  }
+
+  function releaseAchievementShareSession() {
+    const session = achievementShareSession;
+    achievementShareSession = null;
+    if (session && session.previewUrl) {
+      window.URL.revokeObjectURL(session.previewUrl);
+    }
+    if (els.achievementShareImage) {
+      els.achievementShareImage.removeAttribute("src");
+      els.achievementShareImage.hidden = true;
+    }
+    if (els.achievementShareStatus) {
+      els.achievementShareStatus.textContent = "กำลังเตรียมภาพ…";
+      els.achievementShareStatus.hidden = false;
+    }
+    if (els.achievementShareError) {
+      els.achievementShareError.textContent = "";
+      els.achievementShareError.hidden = true;
+    }
+    if (els.achievementShareSend) {
+      els.achievementShareSend.hidden = true;
+      els.achievementShareSend.disabled = true;
+    }
+    if (els.achievementShareDownload) {
+      els.achievementShareDownload.disabled = true;
+    }
+  }
+
+  function closeAchievementShare() {
+    const dialog = els.achievementShareDialog;
+    if (!dialog) return;
+    if (dialog.open && typeof dialog.close === "function") {
+      dialog.close();
+      return;
+    }
+    dialog.removeAttribute("open");
+    releaseAchievementShareSession();
+    syncModalOpenClass();
+  }
+
+  function openAchievementShare(achievementId) {
+    const achievement = PROFILE_ACHIEVEMENTS.find(
+      (item) => item.id === achievementId
+    );
+    const dateValue = state.achievementUnlockDates
+      ? state.achievementUnlockDates[achievementId]
+      : null;
+    const dialog = els.achievementShareDialog;
+    if (
+      !achievement ||
+      !validDateKey(dateValue) ||
+      !dialog ||
+      dialog.open
+    ) {
+      return;
+    }
+
+    releaseAchievementShareSession();
+    const session = {
+      achievement: achievement,
+      dateValue: dateValue,
+      blob: null,
+      file: null,
+      previewUrl: null,
+      canShare: false
+    };
+    achievementShareSession = session;
+
+    if (els.achievementShareStatus) {
+      els.achievementShareStatus.textContent = "กำลังเตรียมภาพ…";
+      els.achievementShareStatus.hidden = false;
+    }
+    if (els.achievementShareError) {
+      els.achievementShareError.textContent = "";
+      els.achievementShareError.hidden = true;
+    }
+    if (els.achievementShareSend) {
+      els.achievementShareSend.hidden = true;
+      els.achievementShareSend.disabled = true;
+    }
+    if (els.achievementShareDownload) {
+      els.achievementShareDownload.disabled = true;
+    }
+
+    try {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    } catch (error) {
+      dialog.setAttribute("open", "");
+    }
+    syncModalOpenClass();
+
+    buildAchievementShareImage(achievement, dateValue)
+      .then((blob) => {
+        if (achievementShareSession !== session) return;
+        session.blob = blob;
+        session.previewUrl = window.URL.createObjectURL(blob);
+        if (els.achievementShareImage) {
+          els.achievementShareImage.alt =
+            achievement.title + ". " +
+            achievement.description + ". ปลดล็อกเมื่อ " +
+            formatAchievementDate(dateValue);
+          els.achievementShareImage.src = session.previewUrl;
+          els.achievementShareImage.hidden = false;
+        }
+        if (els.achievementShareStatus) {
+          els.achievementShareStatus.hidden = true;
+        }
+        if (els.achievementShareDownload) {
+          els.achievementShareDownload.disabled = false;
+        }
+
+        if (typeof window.File === "function") {
+          session.file = new window.File([blob], achievementShareFilename(achievement), {
+            type: "image/png"
+          });
+          try {
+            session.canShare =
+              typeof navigator.share === "function" &&
+              typeof navigator.canShare === "function" &&
+              navigator.canShare({ files: [session.file] });
+          } catch (error) {
+            session.canShare = false;
+          }
+        }
+        if (els.achievementShareSend) {
+          els.achievementShareSend.hidden = !session.canShare;
+          els.achievementShareSend.disabled = !session.canShare;
+        }
+      })
+      .catch(() => {
+        if (achievementShareSession !== session) return;
+        if (els.achievementShareStatus) {
+          els.achievementShareStatus.hidden = true;
+        }
+        if (els.achievementShareError) {
+          els.achievementShareError.textContent =
+            "เตรียมภาพไม่ได้ ลองเปิดหน้าความสำเร็จอีกครั้ง";
+          els.achievementShareError.hidden = false;
+        }
+      });
+  }
+
+  function shareAchievementImage() {
+    const session = achievementShareSession;
+    if (!session || !session.file || !session.canShare) return;
+
+    let shareRequest;
+    try {
+      shareRequest = navigator.share({
+        files: [session.file],
+        title: "ความสำเร็จ: " + session.achievement.title,
+        text:
+          "ฉันปลดล็อก “" +
+          session.achievement.title +
+          "” ใน Word Pop! เมื่อ " +
+          formatAchievementDate(session.dateValue)
+      });
+    } catch (error) {
+      showToast("เปิดเมนูแบ่งปันไม่ได้ ดาวน์โหลดภาพแทนได้");
+      return;
+    }
+
+    Sound.click();
+    Promise.resolve(shareRequest).catch((error) => {
+      if (error && error.name !== "AbortError") {
+        showToast("แชร์ไม่สำเร็จ ดาวน์โหลดภาพแทนได้");
+      }
+    });
+  }
+
+  function downloadAchievementImage() {
+    const session = achievementShareSession;
+    if (!session || !session.blob) return;
+
+    const url = window.URL.createObjectURL(session.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = achievementShareFilename(session.achievement);
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 1200);
+    Sound.click();
+    showToast("ดาวน์โหลดภาพความสำเร็จแล้ว");
+  }
+
+  function renderAchievements() {
+    if (!els.achievementGrid) return;
+    const unlockDates = state.achievementUnlockDates || {};
+    const unlockedCount = PROFILE_ACHIEVEMENTS.filter(
+      (achievement) => validDateKey(unlockDates[achievement.id])
+    ).length;
+    const total = PROFILE_ACHIEVEMENTS.length;
+
+    if (els.achievementUnlockedCount) {
+      els.achievementUnlockedCount.textContent = formatNumber(unlockedCount);
+    }
+    if (els.achievementTotalCount) {
+      els.achievementTotalCount.textContent = formatNumber(total);
+    }
+    if (els.achievementGridCount) {
+      els.achievementGridCount.textContent = unlockedCount + "/" + total;
+    }
+    if (els.achievementOverviewNote) {
+      els.achievementOverviewNote.textContent =
+        unlockedCount === total
+          ? "เก็บครบทุกความสำเร็จแล้ว ยอดเยี่ยมมาก!"
+          : unlockedCount > 0
+            ? "ปลดล็อกแล้ว " +
+              formatNumber(unlockedCount) +
+              " เหรียญ ยังมีอีก " +
+              formatNumber(total - unlockedCount) +
+              " เหรียญรออยู่"
+            : "ฝึกต่อไป แล้วความสำเร็จถัดไปจะเป็นของคุณ";
+    }
+
+    const levelInfo = learnerLevelForXp(state.xp);
+    const levelPercent = Math.round(levelInfo.progress * 100);
+    if (els.achievementLevelTitle) {
+      els.achievementLevelTitle.textContent = levelInfo.title;
+    }
+    if (els.achievementLevelNumber) {
+      els.achievementLevelNumber.textContent = "เลเวล " + levelInfo.level;
+    }
+    if (els.achievementXpValue) {
+      els.achievementXpValue.textContent = formatNumber(state.xp);
+    }
+    if (els.achievementLevelNext) {
+      els.achievementLevelNext.textContent = levelInfo.isMax
+        ? "ถึงระดับสูงสุดแล้ว"
+        : "อีก " +
+          formatNumber(levelInfo.remainingXp) +
+          " XP ขึ้นเลเวล " +
+          levelInfo.nextLevel;
+    }
+    if (els.achievementLevelPercent) {
+      els.achievementLevelPercent.textContent = levelPercent + "%";
+    }
+    if (els.achievementLevelProgress) {
+      els.achievementLevelProgress.setAttribute("aria-valuenow", String(levelPercent));
+      els.achievementLevelProgress.setAttribute(
+        "aria-valuetext",
+        levelInfo.isMax
+          ? "ถึงระดับสูงสุดแล้ว"
+          : levelPercent + "% สู่เลเวล " + levelInfo.nextLevel
+      );
+    }
+    if (els.achievementLevelFill) {
+      els.achievementLevelFill.style.setProperty("--progress", levelPercent + "%");
+    }
+
+    els.achievementGrid.innerHTML = PROFILE_ACHIEVEMENTS.map((achievement) => {
+      const rawProgress = achievementMetricValue(achievement);
+      const dateValue = validDateKey(unlockDates[achievement.id])
+        ? unlockDates[achievement.id]
+        : null;
+      const isUnlocked = Boolean(dateValue);
+      const progress = isUnlocked
+        ? achievement.target
+        : Math.min(achievement.target, rawProgress);
+      const percent = achievement.target
+        ? Math.round((progress / achievement.target) * 100)
+        : 100;
+      const progressText =
+        formatNumber(progress) +
+        " / " +
+        formatNumber(achievement.target) +
+        " " +
+        achievement.unit;
+      const dateText = dateValue
+        ? "ปลดล็อกเมื่อ " + formatAchievementDate(dateValue)
+        : "ยังไม่ปลดล็อก";
+
+      return (
+        '<article class="achievement-card ' +
+        (isUnlocked ? "is-unlocked" : "is-locked") +
+        '" data-achievement="' +
+        achievement.id +
+        '">' +
+        '<div class="achievement-card-top">' +
+        '<span class="achievement-icon" aria-hidden="true"><svg class="icon"><use href="#i-' +
+        achievement.icon +
+        '"></use></svg></span>' +
+        '<span class="achievement-state">' +
+        (isUnlocked
+          ? '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>ปลดล็อกแล้ว</span>'
+          : '<svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg><span>กำลังเก็บ</span>') +
+        "</span></div>" +
+        "<h3>" +
+        escapeHtml(achievement.title) +
+        "</h3><p>" +
+        escapeHtml(achievement.description) +
+        '</p><div class="achievement-progress-label"><span>ความคืบหน้า</span><span>' +
+        progressText +
+        '</span></div><div class="achievement-progress-track" role="progressbar" aria-label="' +
+        escapeHtml(achievement.title + " ความคืบหน้า") +
+        '" aria-valuemin="0" aria-valuemax="' +
+        achievement.target +
+        '" aria-valuenow="' +
+        progress +
+        '" aria-valuetext="' +
+        escapeHtml(progressText) +
+        '"><span style="--progress:' +
+        percent +
+        '%"></span></div><span class="achievement-unlocked-date">' +
+        (isUnlocked
+          ? '<svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>'
+          : '<svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>') +
+        escapeHtml(dateText) +
+        "</span>" +
+        (isUnlocked
+          ? '<button class="secondary-button achievement-share-trigger" type="button" data-achievement-share="' +
+            escapeHtml(achievement.id) +
+            '" aria-haspopup="dialog" aria-controls="achievement-share-dialog" aria-label="' +
+            escapeHtml("แชร์ความสำเร็จ " + achievement.title) +
+            '"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg><span>แชร์</span></button>'
+          : "") +
+        "</article>"
+      );
+    }).join("");
+
+    const earnedTopics = earnedTopicBadges()
+      .map((topicId) => LIBRARY_TOPIC_BY_ID.get(topicId))
+      .filter(Boolean);
+    if (els.achievementTopicCount) {
+      els.achievementTopicCount.textContent =
+        formatNumber(earnedTopics.length) + " ป้าย";
+    }
+    if (els.achievementTopicBadges) {
+      els.achievementTopicBadges.innerHTML = earnedTopics.length
+        ? earnedTopics
+            .map(
+              (topic) =>
+                '<div class="earned-topic-badge tone-' +
+                topic.tone +
+                '" role="listitem"><span class="earned-topic-mark" aria-hidden="true"><svg class="icon"><use href="#i-' +
+                topic.icon +
+                '"></use></svg></span><span class="earned-topic-copy"><strong>' +
+                escapeHtml(topic.label) +
+                "</strong><small>ได้ป้ายความเชี่ยวชาญแล้ว</small></span></div>"
+            )
+            .join("")
+        : '<p class="achievement-topics-empty" role="listitem">ฝึกคำศัพท์ในหัวข้อหนึ่งให้แม่นครบทุกคำ เพื่อรับป้ายหัวข้อนั้น</p>';
+    }
+    syncAchievementProfileCount();
+  }
+
   function celebrateLearnerLevelUp(levelInfo) {
     burstConfetti(36);
     showToast(
@@ -2770,7 +3603,7 @@
     );
   }
 
-  function awardXp(points) {
+  function awardXp(points, options) {
     const gain = Math.max(0, Math.round(toNumber(points)));
     if (gain <= 0) return;
 
@@ -2805,6 +3638,10 @@
     const levelInfo = learnerLevelForXp(state.xp);
     if (levelInfo.level > previousLevel) {
       celebrateLearnerLevelUp(levelInfo);
+    }
+
+    if (!(options && options.skipDailyQuests)) {
+      evaluateDailyQuests();
     }
   }
 
@@ -3196,6 +4033,7 @@
   }
 
   let activeCategory = "all";
+  let selectedGameMode = "quiz";
   let activeScreen = "home";
   let lastResult = null;
   let dailyWord = null;
@@ -3204,6 +4042,7 @@
   progressMonth = new Date(progressMonth.getFullYear(), progressMonth.getMonth(), 1);
   let selectedProgressDate = todayKey();
   let dailyWordRevealed = false;
+  let achievementShareSession = null;
   let resetLastFocus = null;
   let restoreLastFocus = null;
   let pendingRestoreState = null;
@@ -3221,9 +4060,12 @@
   let learnSession = null;
   let learnLastSession = null;
   let learnAnswerMode = "choice";
+  let selectedLearningGameMode = "choice";
+  let selectedGrammarStage = "A1";
+  let grammarStageSelectionExplicit = false;
+  let learningQuestionTimerId = null;
   let screenAnimationTimer = null;
   let screenAnimationToken = 0;
-  let settingsCloseTimer = null;
   const modalTimers = new WeakMap();
   const modalTokens = new WeakMap();
 
@@ -3243,6 +4085,7 @@
     favorites: true,
     lists: true,
     progress: true,
+    achievements: true,
     learn: true
   };
 
@@ -3264,6 +4107,7 @@
 
   let vocabularySearchRecentTimer = null;
   let currentWordDetailId = null;
+  let wordNoteEditorId = null;
   let vocabularySearchReturnScrollY = null;
 
   const listsState = {
@@ -3283,7 +4127,6 @@
     origin: null,
     mode: "text",
     runMode: "standard",
-    dailyChallenge: false,
     fromSearch: false,
     sourcePool: [],
     endlessRemaining: [],
@@ -3304,6 +4147,8 @@
     timeLeft: QUIZ_SECONDS,
     pendingGain: 0,
     selectedIndex: -1,
+    hintRevealed: [],
+    hintShown: false,
     seconds: QUIZ_SECONDS,
     baseXp: 10,
     difficulty: "medium",
@@ -3378,7 +4223,8 @@
       origin.screen === "search" ||
       origin.screen === "favorites" ||
       origin.screen === "lists" ||
-      origin.screen === "progress"
+      origin.screen === "progress" ||
+      origin.screen === "achievements"
     ) {
       return { screen: origin.screen };
     }
@@ -3396,6 +4242,7 @@
     }
     if (activeScreen === "favorites") return { screen: "favorites" };
     if (activeScreen === "lists") return { screen: "lists" };
+    if (activeScreen === "achievements") return { screen: "achievements" };
     if (activeScreen === "library") return { screen: "library" };
     if (activeScreen === "search") return { screen: "search" };
     if (activeScreen === "word") return { screen: "search" };
@@ -3478,6 +4325,7 @@
       parts[0] === "favorites" ||
       parts[0] === "lists" ||
       parts[0] === "progress" ||
+      parts[0] === "achievements" ||
       parts[0] === "games" ||
       parts[0] === "home"
     ) {
@@ -3639,7 +4487,7 @@
     ) {
       return "collection";
     }
-    if (name === "progress") return "profile";
+    if (name === "progress" || name === "achievements") return "profile";
     return null;
   }
 
@@ -3710,6 +4558,7 @@
     if (!nextScreen) return;
 
     const prevName = activeScreen;
+    if (prevName === "learn" && name !== "learn") stopLearningQuestionTimer();
     const direction = opts.direction === "back" ? "back" : "forward";
     const alreadyActive = Boolean(
       prevName === name && nextScreen.classList.contains("is-active")
@@ -3942,8 +4791,17 @@
       focusElementSoon(els.listsTitle);
     } else if (target === "progress") {
       showScreen("progress", { history: "none", direction: direction });
+      normalizeState();
+      evaluateDailyQuests();
+      renderGoal();
+      renderDailyQuestsCard();
       renderMonthlyProgress();
       focusElementSoon(els.progressTitle);
+    } else if (target === "achievements") {
+      showScreen("achievements", { history: "none", direction: direction });
+      normalizeState();
+      renderAchievements();
+      focusElementSoon(els.achievementsTitle);
     } else if (target === "learn") {
       learnRoute = normalizeLearningRoute(entry);
       if (
@@ -4100,7 +4958,14 @@
     } else if (route.screen === "lists") {
       renderLists();
     } else if (route.screen === "progress") {
+      normalizeState();
+      evaluateDailyQuests();
+      renderGoal();
+      renderDailyQuestsCard();
       renderMonthlyProgress();
+    } else if (route.screen === "achievements") {
+      normalizeState();
+      renderAchievements();
     } else if (route.screen === "learn") {
       renderLearningRoute();
     }
@@ -4153,8 +5018,9 @@
     const difficulty = getDifficulty();
     const mode = getQuizMode();
     const runMode = getQuizRunMode();
+    const quizLength = getConfiguredQuizLength();
     const roundDescription =
-      runMode.id === "endless" ? "โหมดนิรันดร์ ไม่จำกัดข้อ" : "10 ข้อ";
+      runMode.id === "endless" ? "โหมดนิรันดร์ ไม่จำกัดข้อ" : quizLength + " ข้อ";
 
     if (els.quizModeTimeText) {
       els.quizModeTimeText.textContent = difficulty.seconds + " วิ";
@@ -4163,13 +5029,17 @@
       els.sentenceModeTimeText.textContent = difficulty.seconds + " วิ";
     }
     if (els.quizRunModeBadge) {
-      els.quizRunModeBadge.textContent = runMode.id === "endless" ? "∞ ข้อ" : "10 ข้อ";
+      els.quizRunModeBadge.textContent =
+        runMode.id === "endless" ? "∞ ข้อ" : quizLength + " ข้อ";
+    }
+    if (els.sentenceRunBadge) {
+      els.sentenceRunBadge.textContent = quizLength + " ข้อ";
     }
 
     if (els.startQuiz) {
       els.startQuiz.setAttribute(
         "aria-label",
-        "ล่าคำศัพท์ " +
+        "เลือกล่าคำศัพท์ " +
           roundDescription +
           " หมวด" +
           label +
@@ -4182,26 +5052,27 @@
           " วินาที " +
           difficulty.optionCount +
           " ตัวเลือก " +
-          (mode.id === "text" ? "" : "โหมด" + mode.label + " ") +
-          "เริ่มเกม"
+          (mode.id === "text" ? "" : "โหมด" + mode.label + " ")
       );
     }
     if (els.startFlash) {
       els.startFlash.setAttribute(
         "aria-label",
-        "การ์ดท่องจำ 10 ใบ หมวด" + label + " " + levelText + " เริ่มเกม"
+        "เลือกการ์ดท่องจำ 10 ใบ หมวด" + label + " " + levelText
       );
     }
     if (els.startMatch) {
       els.startMatch.setAttribute(
         "aria-label",
-        "จับคู่ศัพท์ 5 คู่ หมวด" + label + " " + levelText + " เริ่มเกม"
+        "เลือกจับคู่ศัพท์ 5 คู่ หมวด" + label + " " + levelText
       );
     }
     if (els.startSentence) {
       els.startSentence.setAttribute(
         "aria-label",
-        "เติมคำในประโยค 10 ข้อ หมวด" +
+        "เลือกเติมคำในประโยค " +
+          quizLength +
+          " ข้อ หมวด" +
           label +
           " " +
           levelText +
@@ -4211,11 +5082,9 @@
           difficulty.seconds +
           " วินาที " +
           difficulty.optionCount +
-          " ตัวเลือก เริ่มเกม"
+          " ตัวเลือก"
       );
     }
-
-    renderDailyChallengeCard();
   }
 
   function initCategoryChips() {
@@ -4321,6 +5190,22 @@
         .join("");
     }
 
+    if (els.quizLengthOptions) {
+      els.quizLengthOptions.innerHTML = QUIZ_LENGTH_OPTIONS.map(
+        (count) =>
+          '<button class="quiz-length-option" type="button" data-quiz-length="' +
+          count +
+          '" aria-pressed="false" aria-label="' +
+          count +
+          ' ข้อ">' +
+          '<span class="quiz-length-value">' +
+          count +
+          "</span>" +
+          '<span class="quiz-length-unit">ข้อ</span>' +
+          "</button>"
+      ).join("");
+    }
+
     if (els.quizModeOptions) {
       els.quizModeOptions.innerHTML = Object.keys(QUIZ_MODES)
         .map((key) => {
@@ -4375,6 +5260,37 @@
       const currentRunMode = getQuizRunMode().id;
       $$(".quiz-run-mode-button", els.quizRunModeOptions).forEach((button) => {
         const selected = button.dataset.quizRunMode === currentRunMode;
+        const mode = QUIZ_RUN_MODES[button.dataset.quizRunMode];
+        const hintText =
+          button.dataset.quizRunMode === "standard"
+            ? "ครบ " + getConfiguredQuizLength() + " ข้อแล้วสรุปผล"
+            : mode.hint;
+        const hint = button.querySelector(".quiz-mode-hint");
+
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+        button.setAttribute(
+          "aria-label",
+          "รอบการเล่น " + mode.label + " " + hintText
+        );
+        if (hint) hint.textContent = hintText;
+      });
+    }
+
+    const endlessQuizSelected =
+      selectedGameMode === "quiz" && getQuizRunMode().id === "endless";
+
+    if (els.quizLengthHint) {
+      els.quizLengthHint.textContent = endlessQuizSelected
+        ? "โหมดนิรันดร์ไม่จำกัดข้อ • ค่านี้ยังเก็บไว้สำหรับล่าปกติและเติมคำ"
+        : "ใช้กับล่าคำศัพท์แบบปกติและเติมคำในประโยค • นิรันดร์ไม่จำกัดข้อ";
+    }
+
+    if (els.quizLengthOptions) {
+      const currentLength = getConfiguredQuizLength();
+      $$(".quiz-length-option", els.quizLengthOptions).forEach((button) => {
+        const selected = Number(button.dataset.quizLength) === currentLength;
+        button.disabled = endlessQuizSelected;
         button.classList.toggle("is-selected", selected);
         button.setAttribute("aria-pressed", String(selected));
       });
@@ -4389,25 +5305,72 @@
       });
     }
 
+    syncSelectedGameMode();
+
     if (els.settingsSummaryText) {
-      const difficulty = getDifficulty();
-      const mode = getQuizMode();
-      const runMode = getQuizRunMode();
+      const categoryText =
+        activeCategory === "all" ? "ทุกหมวด" : categoryLabel(activeCategory);
       const levelText =
-        state.levelFilter === "all" ? "ทั้งหมด" : state.levelFilter;
-      els.settingsSummaryText.textContent =
-        levelText +
-        " • " +
-        difficulty.label +
-        " " +
-        difficulty.seconds +
-        " วิ" +
-        (mode.id === "text" ? "" : " • " + mode.label) +
-        (runMode.id === "endless" ? " • นิรันดร์" : "");
+        "CEFR " +
+        (state.levelFilter === "all" ? "ทุกระดับ" : state.levelFilter);
+      const available = selectedWords(activeCategory).length;
+      const summary = [categoryText, levelText];
+
+      if (selectedGameMode === "quiz") {
+        const difficulty = getDifficulty();
+        const questionMode = getQuizMode();
+        const runMode = getQuizRunMode();
+        summary.push(difficulty.label + " " + difficulty.seconds + " วิ");
+        summary.push(questionMode.label);
+        summary.push(
+          runMode.id === "endless"
+            ? "นิรันดร์"
+            : Math.min(getConfiguredQuizLength(), available) + " ข้อ"
+        );
+      } else if (selectedGameMode === "sentence") {
+        const difficulty = getDifficulty();
+        const sentenceCount = countSentenceEligible(
+          selectedWords(activeCategory),
+          getConfiguredQuizLength()
+        );
+        summary.push(difficulty.label + " " + difficulty.seconds + " วิ");
+        summary.push(sentenceCount + " ข้อ");
+      } else if (selectedGameMode === "flash") {
+        summary.push(Math.min(FLASH_SESSION_SIZE, available) + " ใบ");
+      } else if (selectedGameMode === "match") {
+        summary.push(Math.min(MATCH_PAIRS, available) + " คู่");
+      }
+
+      els.settingsSummaryText.textContent = summary.join(" • ");
     }
 
     syncModeLabels();
     updateBankStatus();
+  }
+
+  function syncSelectedGameMode() {
+    const options = $("#games-mode-options");
+    if (options) {
+      $$("[data-game-mode]", options).forEach((button) => {
+        const selected = button.dataset.gameMode === selectedGameMode;
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    const startLabels = {
+      quiz: "เริ่มล่าคำศัพท์",
+      flash: "เริ่มการ์ดท่องจำ",
+      match: "เริ่มจับคู่ศัพท์",
+      sentence: "เริ่มเติมคำในประโยค"
+    };
+    const label = startLabels[selectedGameMode] || startLabels.quiz;
+    const startButton = $("#games-start-button");
+    if (startButton) {
+      startButton.setAttribute("aria-label", label);
+      const labelElement = $("span", startButton);
+      if (labelElement) labelElement.textContent = label;
+    }
   }
 
   function updateBankStatus() {
@@ -4677,99 +5640,93 @@
     Sound.click();
   }
 
-  function renderDailyChallengeCard() {
-    if (!els.dailyChallenge) return;
+  function renderDailyQuestsCard() {
+    if (!els.dailyQuests) return;
 
-    const daily = dailyChallengeState();
-    const categoryId = activeCategory;
-    const categoryName =
-      categoryId === "all" ? "ทั้งหมด" : categoryLabel(categoryId);
-    const levelText =
-      state.levelFilter === "all" ? "ทุกระดับ" : state.levelFilter;
-    const difficulty = getDifficulty();
-    const quizMode = getQuizMode();
-    const available = selectedWords(categoryId).length;
-    const questionCount = available
-      ? Math.min(QUIZ_LENGTH, available)
-      : QUIZ_LENGTH;
-    const done = daily.completed;
-    const scoreText =
-      formatNumber(daily.score) + "/" + formatNumber(daily.total || QUIZ_LENGTH);
-    const bonusLabel = "+" + formatNumber(DAILY_CHALLENGE_BONUS_XP) + " XP";
+    const quests = dailyQuestEntries();
+    const completedCount = quests.filter((quest) => quest.complete).length;
+    const allComplete = quests.length > 0 && completedCount === quests.length;
 
-    const chips = [
-      "หมวด " + categoryName,
-      "ระดับ " + levelText,
-      "รูปแบบ " + quizMode.label,
-      difficulty.label + " " + difficulty.seconds + " วิ"
-    ]
-      .map(
-        (text) =>
-          '<span class="daily-challenge-chip">' + escapeHtml(text) + "</span>"
-      )
+    const items = quests
+      .map((quest) => {
+        const ratio = quest.target > 0 ? quest.current / quest.target : 0;
+        const percent = Math.round(ratio * 100);
+        const progressText =
+          formatNumber(quest.current) +
+          " / " +
+          formatNumber(quest.target) +
+          " " +
+          quest.unit;
+        const metaText =
+          progressText +
+          (quest.awarded
+            ? " • รับ +" + formatNumber(quest.reward) + " XP แล้ว"
+            : quest.complete
+              ? " • สำเร็จ"
+              : "");
+        return (
+          '<li class="daily-quest-item' +
+          (quest.complete ? " is-complete" : "") +
+          (quest.awarded ? " is-claimed" : "") +
+          '">' +
+          '<div class="daily-quest-row">' +
+          '<span class="daily-quest-mark" aria-hidden="true">' +
+          '<svg class="icon"><use href="#i-' +
+          escapeHtml(quest.complete ? "check" : quest.icon) +
+          '"></use></svg>' +
+          "</span>" +
+          '<div class="daily-quest-copy">' +
+          '<span class="daily-quest-name">' +
+          escapeHtml(quest.title) +
+          "</span>" +
+          '<span class="daily-quest-meta">' +
+          escapeHtml(metaText) +
+          "</span>" +
+          "</div>" +
+          '<span class="daily-quest-reward">+' +
+          formatNumber(quest.reward) +
+          " XP</span>" +
+          "</div>" +
+          '<div class="daily-quest-track" role="progressbar" aria-label="' +
+          escapeHtml(quest.title) +
+          '" aria-valuemin="0" aria-valuemax="' +
+          String(quest.target) +
+          '" aria-valuenow="' +
+          String(quest.current) +
+          '" aria-valuetext="' +
+          escapeHtml(progressText + " (" + percent + "%)") +
+          '">' +
+          '<span class="daily-quest-fill" style="transform:scaleX(' +
+          Math.max(0, Math.min(1, ratio)).toFixed(3) +
+          ')"></span>' +
+          "</div>" +
+          "</li>"
+        );
+      })
       .join("");
 
-    const ariaLabel = done
-      ? "ท้าทายรายวัน เสร็จแล้ววันนี้ " +
-        scoreText +
-        " ข้อ กดเพื่อเล่นซ้ำชุดวันนี้"
-      : "เริ่มท้าทายรายวัน " +
-        questionCount +
-        " ข้อ หมวด" +
-        categoryName +
-        " ระดับ" +
-        levelText +
-        " รูปแบบ" +
-        quizMode.label +
-        " รับโบนัส " +
-        DAILY_CHALLENGE_BONUS_XP +
-        " XP เมื่อจบครั้งแรกวันนี้";
-
-    els.dailyChallenge.innerHTML =
-      '<div class="daily-challenge-card' +
-      (done ? " is-done" : "") +
+    els.dailyQuests.innerHTML =
+      '<div class="daily-quests-card' +
+      (allComplete ? " is-complete" : "") +
       '">' +
-      '<div class="daily-challenge-top">' +
-      '<span class="daily-challenge-icon" aria-hidden="true"><svg class="icon"><use href="#i-calendar-star"></use></svg></span>' +
-      '<div class="daily-challenge-heading">' +
-      '<p class="section-kicker">ท้าทายวันละครั้ง</p>' +
-      '<h2 class="daily-challenge-title">ท้าทายรายวัน</h2>' +
+      '<div class="daily-quests-top">' +
+      '<span class="daily-quests-icon" aria-hidden="true"><svg class="icon"><use href="#i-clipboard-check"></use></svg></span>' +
+      '<div class="daily-quests-heading">' +
+      '<p class="section-kicker">ภารกิจวันนี้</p>' +
+      '<h2 class="daily-quests-title">ภารกิจรายวัน</h2>' +
       "</div>" +
-      '<span class="daily-challenge-badge">' +
-      (done
-        ? '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> เสร็จแล้ว'
-        : questionCount + " ข้อ") +
+      '<span class="daily-quests-badge">' +
+      (allComplete
+        ? '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> ครบแล้ว'
+        : formatNumber(completedCount) + "/" + formatNumber(quests.length)) +
       "</span>" +
       "</div>" +
-      (done
-        ? '<p class="daily-challenge-score"><span>คะแนนวันนี้</span><strong>' +
-          escapeHtml(scoreText) +
-          "</strong></p>" +
-          '<p class="daily-challenge-copy">' +
-          (daily.bonusXp > 0
-            ? "รับโบนัสรายวัน +" + formatNumber(daily.bonusXp) + " XP แล้ว"
-            : "ทำชุดวันนี้ครบแล้ว") +
-          " • ชุดใหม่จะพร้อมอีกครั้งหลังเที่ยงคืน</p>"
-        : '<p class="daily-challenge-copy">ชุดคำ ' +
-          questionCount +
-          " ข้อประจำวันนี้ จบครั้งแรกวันนี้รับโบนัส " +
-          bonusLabel +
-          "</p>") +
-      '<div class="daily-challenge-meta" role="group" aria-label="รายละเอียดชุดวันนี้">' +
-      chips +
-      "</div>" +
-      '<button class="' +
-      (done ? "secondary-button" : "primary-button") +
-      ' daily-challenge-button" id="daily-challenge-start" type="button" aria-label="' +
-      escapeHtml(ariaLabel) +
-      '">' +
-      '<svg class="icon" aria-hidden="true"><use href="' +
-      (done ? "#i-replay" : "#i-calendar-star") +
-      '"></use></svg>' +
-      "<span>" +
-      (done ? "เล่นซ้ำชุดวันนี้" : "เริ่มท้าทายรายวัน") +
-      "</span>" +
-      "</button>" +
+      '<ul class="daily-quests-list" aria-label="ภารกิจรายวันทั้งสามอย่าง">' +
+      items +
+      "</ul>" +
+      (allComplete
+        ? '<p class="daily-quests-complete">ทำภารกิจวันนี้ครบทั้ง 3 อย่างแล้ว! พรุ่งนี้กลับมาทำใหม่นะ</p>'
+        : "") +
       "</div>";
   }
 
@@ -4851,6 +5808,7 @@
             "<strong>" +
             escapeHtml(word.word) +
             "</strong>" +
+            wordNoteIndicatorHtml(word.id) +
             '<span class="review-word-meaning">' +
             (phonetic
               ? '<span class="review-word-ipa">' +
@@ -5208,6 +6166,108 @@
     return items;
   }
 
+  function grammarStageItems(level) {
+    return learningAllItems("grammar").filter((item) => item.level === level);
+  }
+
+  function grammarStageLevels() {
+    return LEVEL_ORDER.filter((level) => grammarStageItems(level).length > 0);
+  }
+
+  function grammarLessonPassed(item) {
+    const stats = learningLessonStats("grammar", item.id);
+    const hasCorrectHistory = stats.lastCorrect === true || (
+      stats.lastCorrect === null && stats.answered > 0 && stats.correct === stats.answered
+    );
+    return stats.completed && stats.answered > 0 && hasCorrectHistory;
+  }
+
+  function grammarStagePassed(level) {
+    const items = grammarStageItems(level);
+    return items.length > 0 && items.every((item) => grammarLessonPassed(item));
+  }
+
+  function grammarStageUnlocked(level) {
+    const stages = grammarStageLevels();
+    const index = stages.indexOf(level);
+    if (index < 0 || index === 0) return index === 0;
+    return stages.slice(0, index).every((previousLevel) => grammarStagePassed(previousLevel));
+  }
+
+  function currentGrammarStage() {
+    const stages = grammarStageLevels();
+    return stages.find((level) => !grammarStagePassed(level)) || stages[stages.length - 1] || "A1";
+  }
+
+  function renderLearningGrammarStages() {
+    if (!els.learnGrammarStages) return;
+    const stages = grammarStageLevels();
+    if (!grammarStageSelectionExplicit || !grammarStageUnlocked(selectedGrammarStage)) {
+      selectedGrammarStage = currentGrammarStage();
+    }
+    els.learnGrammarStages.innerHTML = stages.map((level) => {
+      const items = grammarStageItems(level);
+      const cleared = items.filter((item) => grammarLessonPassed(item)).length;
+      const passed = grammarStagePassed(level);
+      const unlocked = grammarStageUnlocked(level);
+      const selected = selectedGrammarStage === level;
+      const levelInfo = LEVELS.find((entry) => entry.id === level);
+      const status = passed ? "ผ่านแล้ว" : unlocked ? cleared + "/" + items.length + " บทถูกต้อง" : "ล็อกอยู่";
+      const percent = items.length ? Math.round((cleared / items.length) * 100) : 0;
+      return '<button class="learn-grammar-stage' + (selected ? " is-selected" : "") +
+        (passed ? " is-passed" : "") + (!unlocked ? " is-locked" : "") +
+        '" type="button" data-grammar-stage="' + escapeHtml(level) + '" aria-pressed="' + String(selected) +
+        '" aria-label="ด่าน ' + escapeHtml(level) + " " + escapeHtml(levelInfo ? levelInfo.label : "") + " " +
+        escapeHtml(status) + '"' + (!unlocked ? " disabled" : "") + '>' +
+        '<span class="learn-grammar-stage-top"><strong>' + escapeHtml(level) + '</strong>' +
+        (passed ? '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>' :
+          !unlocked ? '<svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>' : "") +
+        '</span><span class="learn-grammar-stage-name">' + escapeHtml(levelInfo ? levelInfo.label : "ระดับ") +
+        '</span><span class="learn-grammar-stage-status">' + escapeHtml(status) + '</span>' +
+        '<span class="learn-grammar-stage-track" aria-hidden="true"><span style="transform:scaleX(' + (percent / 100).toFixed(2) + ')"></span></span></button>';
+    }).join("");
+    if (els.learnGrammarStageProgress) {
+      const passed = stages.filter((level) => grammarStagePassed(level)).length;
+      const nextStage = stages.find((level) => !grammarStagePassed(level));
+      els.learnGrammarStageProgress.textContent = !stages.length
+        ? "ยังไม่มีด่านที่พร้อมเล่น"
+        : passed === stages.length
+          ? "ผ่านครบทุกด่านแล้ว"
+          : "ผ่าน " + passed + " / " + stages.length + " ด่าน • ถัดไป " + nextStage;
+    }
+    renderLearningGameModes();
+    updateGrammarGameStart();
+  }
+
+  function renderLearningGameModes() {
+    if (!els.learnGrammarGameModes) return;
+    els.learnGrammarGameModes.innerHTML = Object.keys(LEARNING_GAME_MODES).map((modeId) => {
+      const mode = LEARNING_GAME_MODES[modeId];
+      const selected = selectedLearningGameMode === modeId;
+      return '<button class="learn-grammar-mode' + (selected ? " is-selected" : "") +
+        '" type="button" data-learn-game-mode="' + escapeHtml(mode.id) + '" aria-pressed="' + String(selected) + '">' +
+        '<span class="learn-grammar-mode-icon" aria-hidden="true"><svg class="icon"><use href="#i-' + escapeHtml(mode.icon) + '"></use></svg></span>' +
+        '<span class="learn-grammar-mode-copy"><strong>' + escapeHtml(mode.thai) + '</strong><small>' + escapeHtml(mode.title) +
+        '</small><span>' + escapeHtml(mode.copy) + '</span></span></button>';
+    }).join("");
+  }
+
+  function updateGrammarGameStart() {
+    if (!els.learnGrammarGameStart) return;
+    const mode = LEARNING_GAME_MODES[selectedLearningGameMode];
+    const count = buildGrammarGameEntries(selectedGrammarStage, selectedLearningGameMode).length;
+    const label = mode ? "เริ่ม " + mode.thai + " · " + count + " ข้อ" : "เริ่มเกม";
+    const span = $("span", els.learnGrammarGameStart);
+    if (span) span.textContent = label;
+    els.learnGrammarGameStart.setAttribute("aria-label", label + " ในด่าน " + selectedGrammarStage);
+    els.learnGrammarGameStart.disabled = !count || !grammarStageUnlocked(selectedGrammarStage);
+    if (els.learnGrammarStageHelp) {
+      els.learnGrammarStageHelp.textContent = count
+        ? "ตอบถูกทุกบทในด่านนี้เพื่อปลดล็อกระดับถัดไป • พลาดได้ 3 ครั้งต่อรอบ"
+        : "ด่านนี้ยังไม่มีคำถามพร้อมเล่น";
+    }
+  }
+
   function learnItemExists(moduleId, itemId) {
     return Boolean(
       itemId && learningAllItems(moduleId).some((item) => item.id === itemId)
@@ -5424,10 +6484,18 @@
   }
 
   function renderLearningHub() {
+    const modules = Array.isArray(LEARN_DATA.modules) ? LEARN_DATA.modules : [];
+    const totalLessons = modules.reduce(
+      (total, module) => total + learningAllItems(module.id).length,
+      0
+    );
     const totals = learningAllStats();
     const weak = learningWeakItems();
-    renderLearningHeader("ห้องเรียน", "ฝึกภาษาอังกฤษ • เลือกได้อิสระ 9 หมวด");
+    renderLearningHeader("ห้องเรียน", "ฝึกภาษาอังกฤษ • เลือกได้อิสระ " + modules.length + " หมวด");
     renderLearningLevels();
+    if (els.learnModuleCount) {
+      els.learnModuleCount.textContent = modules.length + " หมวด · " + totalLessons + " บท";
+    }
     if (els.learnTotalXp) els.learnTotalXp.textContent = formatNumber(state.xp);
     if (els.learnOverallAccuracy) {
       els.learnOverallAccuracy.textContent = totals.answered
@@ -5443,7 +6511,7 @@
     }
     renderLearningAchievements(totals);
     if (els.learnModules) {
-      els.learnModules.innerHTML = (LEARN_DATA.modules || []).map((module) => {
+      els.learnModules.innerHTML = modules.map((module) => {
         const items = learningModuleItems(module.id);
         const completed = items.filter((item) => learningLessonStats(module.id, item.id).completed).length;
         const percent = items.length ? Math.round((completed / items.length) * 100) : 0;
@@ -5485,6 +6553,9 @@
     if (moduleId === "vocabulary" || moduleId === "listening") {
       return item.wordData ? item.wordData.word : item.id;
     }
+    if (moduleId === "tenses" && item.period && item.aspect) {
+      return item.title || item.name || item.period + " " + item.aspect;
+    }
     return item.title || item.name || item.id;
   }
 
@@ -5522,6 +6593,11 @@
     if (els.learnModuleProgressPercent) els.learnModuleProgressPercent.textContent = percent + "%";
     if (els.learnModuleProgress) els.learnModuleProgress.setAttribute("aria-valuenow", String(percent));
     if (els.learnModuleProgressFill) els.learnModuleProgressFill.style.transform = "scaleX(" + (percent / 100) + ")";
+    const isGrammarModule = moduleId === "grammar";
+    if (els.learnGrammarGame) els.learnGrammarGame.hidden = !isGrammarModule;
+    if (els.learnModuleActions) els.learnModuleActions.hidden = isGrammarModule;
+    if (els.learnModuleExamStatus) els.learnModuleExamStatus.hidden = isGrammarModule;
+    if (isGrammarModule) renderLearningGrammarStages();
     if (els.learnModuleStart) els.learnModuleStart.disabled = !hasTenQuestions;
     if (els.learnModuleExamStart) {
       els.learnModuleExamStart.disabled = !examReady;
@@ -5791,19 +6867,231 @@
         passage: ""
       }];
     }
-    const question = item.question || {};
-    if (!question.prompt || !question.answer) return [];
+    const question = item.question && typeof item.question === "object" ? item.question : {};
+    const hasMatchPairs = Array.isArray(question.matchPairs) && question.matchPairs.length > 0;
+    if (moduleId !== "grammar" && (!question.prompt || !question.answer)) return [];
     return [{
-      type: question.type || (Array.isArray(question.matchPairs) ? "match" : "choice"),
-      prompt: question.prompt,
+      type: question.type || (hasMatchPairs ? "match" : "choice"),
+      prompt: typeof question.prompt === "string" ? question.prompt : "",
       choices: Array.isArray(question.choices) ? question.choices : [],
       matchPairs: Array.isArray(question.matchPairs) ? question.matchPairs : [],
-      answer: question.answer,
+      answer: question.answer === undefined || question.answer === null ? "" : question.answer,
       level: item.level || "A2",
       explanation: question.explanation || item.grammar || item.explanation || "",
       translation: question.translation || "",
       passage: ""
     }];
+  }
+
+  function validateLearningQuestion(question) {
+    const supportedTypes = ["choice", "fill", "order", "match", "translation"];
+    if (!question || typeof question !== "object") return "ไม่พบข้อมูลโจทย์";
+    if (typeof question.type !== "string" || supportedTypes.indexOf(question.type) === -1) {
+      return "รูปแบบโจทย์นี้ไม่รองรับ";
+    }
+    if (typeof question.prompt !== "string" || !question.prompt.trim()) {
+      return "โจทย์ยังไม่มีข้อความคำถาม";
+    }
+    if (typeof question.answer !== "string" || !question.answer.trim()) {
+      return "โจทย์ยังไม่มีเฉลยที่ถูกต้อง";
+    }
+    if (question.type === "choice" || question.type === "translation") {
+      const choices = Array.isArray(question.choices) ? question.choices : [];
+      const validChoices = choices.filter((choice) => typeof choice === "string" && choice.trim());
+      if (validChoices.length < 2) return "ต้องมีตัวเลือกที่ใช้ได้อย่างน้อย 2 ข้อ";
+      if (validChoices.length !== choices.length) return "ตัวเลือกมีข้อมูลไม่ครบ กรุณาแก้ไขโจทย์";
+      if (!validChoices.some((choice) => normalizeLearnAnswer(choice) === normalizeLearnAnswer(question.answer))) {
+        return "เฉลยไม่ตรงกับตัวเลือกที่มี";
+      }
+    }
+    if (question.type === "order") {
+      const tokens = Array.isArray(question.tokens) ? question.tokens : [];
+      if (tokens.length < 2 || tokens.some((token) => !token || typeof token.text !== "string" || !token.text.trim())) {
+        return "ประโยคยังไม่มีคำให้เรียงครบถ้วน";
+      }
+    }
+    if (question.type === "match") {
+      const pairs = Array.isArray(question.matchPairs) ? question.matchPairs : [];
+      if (pairs.length < 2 || pairs.some((pair) => !pair || typeof pair.left !== "string" || !pair.left.trim() || typeof pair.right !== "string" || !pair.right.trim())) {
+        return "การจับคู่ต้องมีอย่างน้อย 2 คู่ที่สมบูรณ์";
+      }
+      const uniqueAnswers = new Set(pairs.map((pair) => normalizeLearnAnswer(pair.right)));
+      if (uniqueAnswers.size !== pairs.length) return "ตัวเลือกจับคู่ซ้ำกันจนแยกคำตอบไม่ได้";
+    }
+    return "";
+  }
+
+  function grammarMatchQuestion(entry) {
+    const question = entry.question;
+    if (question.type === "match" && Array.isArray(question.matchPairs) && question.matchPairs.length) {
+      return Object.assign({}, question, { matchPairs: question.matchPairs.slice() });
+    }
+    const item = entry.item;
+    const pairs = [];
+    const addPair = (left, right) => {
+      const cleanLeft = typeof left === "string" ? left.trim() : "";
+      const cleanRight = typeof right === "string" ? right.trim() : "";
+      if (!cleanLeft || !cleanRight || pairs.some((pair) => pair.right === cleanRight)) return;
+      pairs.push({ left: cleanLeft, right: cleanRight });
+    };
+    addPair("โครงสร้าง", item.structure);
+    addPair("หลักการใช้", item.explanation || item.summary || question.explanation);
+    addPair("ตัวอย่าง", item.example);
+    if (pairs.length < 2) addPair("ใจความสำคัญ", item.summary || question.prompt);
+    return Object.assign({}, question, {
+      type: "match",
+      prompt: "จับคู่แนวคิดกับคำอธิบายจากบทเรียนเรื่อง “" + learningItemTitle("grammar", item) + "”",
+      choices: [],
+      matchPairs: pairs,
+      answer: pairs.map((pair) => pair.left + " → " + pair.right).join("; ")
+    });
+  }
+
+  function grammarChoiceQuestions(entry) {
+    const question = entry.question;
+    if (question.type === "match" && Array.isArray(question.matchPairs) && question.matchPairs.length) {
+      const choices = Array.from(new Set(question.matchPairs.map((pair) => pair.right)));
+      return question.matchPairs.map((pair) => ({
+        moduleId: entry.moduleId,
+        item: entry.item,
+        question: Object.assign({}, question, {
+          type: "choice",
+          prompt: "คำอธิบายใดตรงกับ “" + pair.left + "”?",
+          choices: choices,
+          matchPairs: [],
+          answer: pair.right
+        })
+      }));
+    }
+    return [{
+      moduleId: entry.moduleId,
+      item: entry.item,
+      question: Object.assign({}, question, {
+        type: "choice",
+        choices: Array.isArray(question.choices) ? question.choices.slice() : [],
+        matchPairs: []
+      })
+    }];
+  }
+
+  function grammarQuestionsForMode(entry, modeId) {
+    const question = entry.question;
+    if (modeId === "choice" || modeId === "timeAttack") {
+      return grammarChoiceQuestions(entry);
+    }
+    if (modeId === "fill") {
+      if (question.type === "match" && Array.isArray(question.matchPairs) && question.matchPairs.length) {
+        return question.matchPairs.map((pair) => ({
+          moduleId: entry.moduleId,
+          item: entry.item,
+          question: Object.assign({}, question, {
+            type: "fill",
+            prompt: "เติมคำอธิบายของ “" + pair.left + "”: ______",
+            choices: [],
+            matchPairs: [],
+            answer: pair.right
+          })
+        }));
+      }
+      return [{
+        moduleId: entry.moduleId,
+        item: entry.item,
+        question: Object.assign({}, question, { type: "fill", choices: [], matchPairs: [] })
+      }];
+    }
+    if (modeId === "sentence") {
+      const gapPattern = /_{2,}|…{2,}/;
+      const sentence = question.type !== "match" && gapPattern.test(question.prompt) && question.answer
+        ? question.prompt.replace(/_{2,}|…{2,}/g, question.answer)
+        : entry.item.example || "";
+      const tokens = sentence.trim() ? sentence.trim().split(/\s+/).map((text) => ({ text: text })) : [];
+      return [{
+        moduleId: entry.moduleId,
+        item: entry.item,
+        question: Object.assign({}, question, {
+          type: "order",
+          prompt: "เรียงคำให้เป็นประโยคที่ถูกต้อง",
+          choices: [],
+          matchPairs: [],
+          tokens: tokens,
+          order: tokens.map((token, index) => index),
+          answer: sentence,
+          translation: entry.item.translation || question.translation || ""
+        })
+      }];
+    }
+    if (modeId === "matching") {
+      return [{ moduleId: entry.moduleId, item: entry.item, question: grammarMatchQuestion(entry) }];
+    }
+    if (modeId === "detective") {
+      if (question.type === "match" && Array.isArray(question.matchPairs) && question.matchPairs.length) {
+        return grammarChoiceQuestions(entry).map((choiceEntry) => Object.assign({}, choiceEntry, {
+          question: Object.assign({}, choiceEntry.question, {
+            prompt: "นักสืบ Grammar: คำอธิบายใดใช้กับ “" + choiceEntry.question.prompt.replace(/^คำอธิบายใดตรงกับ “|”\?$/g, "") + "” ได้ถูกต้อง?"
+          })
+        }));
+      }
+      if (entry.item.error && entry.item.error.wrong && entry.item.error.correct) {
+        return [{
+          moduleId: entry.moduleId,
+          item: entry.item,
+          question: Object.assign({}, question, {
+            type: "choice",
+            prompt: "แก้ข้อผิดพลาดทางไวยากรณ์ในประโยคนี้: “" + entry.item.error.wrong + "”",
+            choices: [entry.item.error.correct, entry.item.error.wrong],
+            matchPairs: [],
+            answer: entry.item.error.correct,
+            explanation: entry.item.error.why || question.explanation
+          })
+        }];
+      }
+      const gapPattern = /_{2,}|…{2,}/;
+      if (gapPattern.test(question.prompt) && question.choices && question.choices.length) {
+        const wrongOption = question.choices.find((choice) => normalizeLearnAnswer(choice) !== normalizeLearnAnswer(question.answer));
+        if (wrongOption) {
+          const wrongSentence = question.prompt.replace(/_{2,}|…{2,}/g, wrongOption);
+          const correctSentence = question.prompt.replace(/_{2,}|…{2,}/g, question.answer);
+          return [{
+            moduleId: entry.moduleId,
+            item: entry.item,
+            question: Object.assign({}, question, {
+              type: "choice",
+              prompt: "แก้ข้อผิดพลาดทางไวยากรณ์ในประโยคนี้: “" + wrongSentence + "”",
+              choices: [correctSentence, wrongSentence],
+              matchPairs: [],
+              answer: correctSentence
+            })
+          }];
+        }
+      }
+      return grammarChoiceQuestions(entry);
+    }
+    return grammarChoiceQuestions(entry);
+  }
+
+  function buildGrammarGameEntries(level, modeId) {
+    const mode = LEARNING_GAME_MODES[modeId] ? modeId : "choice";
+    const entries = [];
+    grammarStageItems(level).forEach((item) => {
+      const questions = learningQuestionsForItem("grammar", item);
+      const sourceQuestions = questions.length ? questions : [{
+        type: "invalid",
+        prompt: "",
+        choices: [],
+        matchPairs: [],
+        answer: "",
+        explanation: ""
+      }];
+      sourceQuestions.forEach((question) => {
+        const entry = { moduleId: "grammar", item: item, question: question };
+        if (validateLearningQuestion(question)) {
+          entries.push(entry);
+          return;
+        }
+        grammarQuestionsForMode(entry, mode).forEach((gameEntry) => entries.push(gameEntry));
+      });
+    });
+    return shuffle(entries);
   }
 
   function buildLearningEntries(moduleId, lessonId) {
@@ -5868,6 +7156,7 @@
   }
 
   function goBackInLearning() {
+    stopLearningQuestionTimer();
     const target = learnParentRoute();
     if (target.screen === "home") {
       if (goBackTo((entry) => entry.screen === "home")) return;
@@ -5906,6 +7195,7 @@
         ? { screen: "learn", view: "hub" }
         : { screen: "learn", view: "module", moduleId: learnRoute.moduleId };
     }
+    if (learnRoute.view !== "practice") stopLearningQuestionTimer();
     if (els.learnHub) els.learnHub.hidden = learnRoute.view !== "hub";
     if (els.learnModulePanel) els.learnModulePanel.hidden = learnRoute.view !== "module";
     if (els.learnLessonPanel) els.learnLessonPanel.hidden = learnRoute.view !== "lesson";
@@ -5945,7 +7235,9 @@
   function renderLearnOrder() {
     if (!learnSession || !els.learnOrderBuilt || !els.learnOrderPool) return;
     const entry = learnSession.entries[learnSession.index];
-    const tokens = entry && entry.question.tokens ? entry.question.tokens : [];
+    const tokens = entry && entry.question.type === "order" && Array.isArray(entry.question.tokens)
+      ? entry.question.tokens
+      : [];
     const used = learnSession.orderTokens || [];
     els.learnOrderBuilt.innerHTML = used.length
       ? used.map((tokenIndex, builtIndex) => {
@@ -5962,21 +7254,26 @@
   }
 
   function learningMatchAnswer(question, answers) {
+    if (!question || question.type !== "match") return "";
     const pairs = Array.isArray(question.matchPairs) ? question.matchPairs : [];
     return pairs.map((pair, index) => pair.left + " → " + (answers[index] || "")).join("; ");
   }
 
   function learningMatchComplete(question, answers) {
+    if (!question || question.type !== "match") return false;
     const pairs = Array.isArray(question.matchPairs) ? question.matchPairs : [];
+    const selections = answers && typeof answers === "object" ? answers : {};
     return pairs.length > 0 && pairs.every((pair, index) =>
-      typeof answers[index] === "string" && answers[index].length > 0
+      typeof selections[index] === "string" && selections[index].length > 0
     );
   }
 
   function renderLearnMatch() {
     if (!learnSession || !els.learnMatchList) return;
     const entry = learnSession.entries[learnSession.index];
-    const pairs = entry && Array.isArray(entry.question.matchPairs) ? entry.question.matchPairs : [];
+    const pairs = entry && entry.question.type === "match" && Array.isArray(entry.question.matchPairs)
+      ? entry.question.matchPairs
+      : [];
     const options = shuffle(pairs.map((pair) => pair.right));
     learnSession.matchAnswers = {};
     if (els.learnMatchLabel) els.learnMatchLabel.textContent = "เลือกคำตอบที่สัมพันธ์กับแต่ละคำ";
@@ -5990,34 +7287,99 @@
     if (els.learnSubmit) els.learnSubmit.disabled = true;
   }
 
+  function stopLearningQuestionTimer() {
+    if (learningQuestionTimerId !== null) {
+      window.clearInterval(learningQuestionTimerId);
+      learningQuestionTimerId = null;
+    }
+  }
+
+  function updateLearningGameHud() {
+    if (!learnSession) return;
+    const inGame = Boolean(learnSession.gameMode);
+    const lives = Math.max(0, Math.min(LEARNING_GAME_LIVES, learnSession.lives || 0));
+    if (els.learnGameStatus) els.learnGameStatus.hidden = !inGame;
+    if (els.learnGameScore) els.learnGameScore.textContent = formatNumber(learnSession.score || 0);
+    if (els.learnGameCombo) els.learnGameCombo.hidden = !inGame;
+    if (els.learnGameComboCount) els.learnGameComboCount.textContent = "x" + (learnSession.combo || 0);
+    if (els.learnGameHearts) {
+      els.learnGameHearts.setAttribute("aria-label", "เหลือ " + lives + " จาก " + LEARNING_GAME_LIVES + " โอกาส");
+      els.learnGameHearts.innerHTML = Array.from({ length: LEARNING_GAME_LIVES }, (_, index) =>
+        '<span class="learn-game-heart' + (index < lives ? " is-active" : " is-empty") + '" aria-hidden="true">♥</span>'
+      ).join("");
+    }
+  }
+
+  function updateLearningTimeAttack(remainingMs) {
+    const totalMs = LEARNING_TIME_ATTACK_SECONDS * 1000;
+    const remaining = Math.max(0, Math.min(totalMs, remainingMs));
+    const seconds = Math.ceil(remaining / 1000);
+    if (els.learnTimeAttackValue) els.learnTimeAttackValue.textContent = seconds + " วิ";
+    if (els.learnTimeAttackTrack) els.learnTimeAttackTrack.setAttribute("aria-valuenow", String(seconds));
+    if (els.learnTimeAttackFill) els.learnTimeAttackFill.style.transform = "scaleX(" + (remaining / totalMs).toFixed(3) + ")";
+  }
+
+  function startLearningTimeAttack(entry) {
+    stopLearningQuestionTimer();
+    const deadline = Date.now() + LEARNING_TIME_ATTACK_SECONDS * 1000;
+    const tick = () => {
+      if (!learnSession || learnSession.finished || learnSession.entries[learnSession.index] !== entry || learnSession.answered) {
+        stopLearningQuestionTimer();
+        return;
+      }
+      const remaining = Math.max(0, deadline - Date.now());
+      updateLearningTimeAttack(remaining);
+      if (remaining <= 0) {
+        stopLearningQuestionTimer();
+        submitLearningAnswer("หมดเวลา");
+      }
+    };
+    tick();
+    if (learnSession && !learnSession.answered) {
+      learningQuestionTimerId = window.setInterval(tick, 150);
+    }
+  }
+
   function renderLearningQuestion() {
     if (!learnSession || !els.learnQuestionTitle) return;
+    stopLearningQuestionTimer();
     const entry = learnSession.entries[learnSession.index];
     if (!entry) return;
-    const question = entry.question;
-    const isOrder = Boolean(question.tokens);
-    const isMatch = question.type === "match" || Array.isArray(question.matchPairs);
+    const question = entry.question && typeof entry.question === "object" ? entry.question : {};
+    const validationError = validateLearningQuestion(question);
+    const isOrder = question.type === "order";
+    const isMatch = question.type === "match";
     const isFill = question.type === "fill";
     const needsTypedAnswer = isFill || learnAnswerMode === "typed";
-    learnSession.answered = false;
-    learnSession.currentChoices = shuffle(question.choices || []);
+    learnSession.invalid = Boolean(validationError);
+    learnSession.answered = Boolean(validationError);
+    learnSession.currentChoices = shuffle(Array.isArray(question.choices) ? question.choices.slice() : []);
     learnSession.orderTokens = [];
-    learnSession.orderPool = question.tokens ? shuffle(question.tokens.map((token, index) => index)) : [];
+    learnSession.orderPool = Array.isArray(question.tokens)
+      ? shuffle(question.tokens.map((token, index) => index))
+      : [];
     learnSession.matchAnswers = {};
+    updateLearningGameHud();
+    if (els.learnTimeAttack) {
+      els.learnTimeAttack.hidden = learnSession.gameMode !== "timeAttack" || Boolean(validationError);
+    }
     const module = learnModuleById(entry.moduleId);
     const questionCount = learnSession.entries.length;
-    const progress = Math.round((learnSession.index / questionCount) * 100);
-    if (els.learnQuestionCount) els.learnQuestionCount.textContent = "ข้อ " + (learnSession.index + 1) + " จาก " + questionCount;
+    const currentQuestion = learnSession.index + 1;
+    const progress = Math.round((currentQuestion / questionCount) * 100);
+    if (els.learnQuestionCount) els.learnQuestionCount.textContent = "ข้อ " + currentQuestion + " จาก " + questionCount;
     if (els.learnQuestionLevel) els.learnQuestionLevel.textContent = question.level || entry.item.level || "A2";
     if (els.learnQuestionProgress) {
       els.learnQuestionProgress.setAttribute("aria-valuemax", String(questionCount));
-      els.learnQuestionProgress.setAttribute("aria-valuenow", String(learnSession.index));
+      els.learnQuestionProgress.setAttribute("aria-valuenow", String(currentQuestion));
     }
     if (els.learnQuestionProgressFill) els.learnQuestionProgressFill.style.transform = "scaleX(" + (progress / 100) + ")";
     if (els.learnQuestionKicker) {
       els.learnQuestionKicker.textContent = (module ? module.thai : "ทบทวน") + " • " + learningItemTitle(entry.moduleId, entry.item);
     }
-    els.learnQuestionTitle.textContent = question.prompt || "เลือกคำตอบที่ถูกต้อง";
+    els.learnQuestionTitle.textContent = validationError
+      ? "โจทย์นี้ยังไม่พร้อมให้เล่น"
+      : question.prompt || "เลือกคำตอบที่ถูกต้อง";
     if (els.learnQuestionHint) {
       els.learnQuestionHint.textContent = isOrder
         ? "แตะวลีตามลำดับ แล้วตรวจคำตอบ"
@@ -6032,6 +7394,26 @@
                 : question.type === "translation"
                   ? "แปลประโยคตามความหมาย แล้วเลือกคำตอบที่ถูกต้อง"
                   : "เลือกคำตอบหรือเปลี่ยนเป็นพิมพ์คำตอบได้";
+      els.learnQuestionHint.hidden = Boolean(validationError);
+    }
+    if (els.learnQuestionError) els.learnQuestionError.hidden = !validationError;
+    if (validationError) {
+      if (els.learnQuestionErrorCopy) els.learnQuestionErrorCopy.textContent = validationError;
+      if (els.learnListenRow) els.learnListenRow.hidden = true;
+      if (els.learnAnswerMode) els.learnAnswerMode.hidden = true;
+      if (els.learnOptions) {
+        els.learnOptions.hidden = true;
+        els.learnOptions.innerHTML = "";
+      }
+      if (els.learnTypedAnswer) els.learnTypedAnswer.hidden = true;
+      if (els.learnOrderAnswer) els.learnOrderAnswer.hidden = true;
+      if (els.learnMatchAnswer) els.learnMatchAnswer.hidden = true;
+      if (els.learnSubmit) els.learnSubmit.hidden = true;
+      if (els.learnFeedback) els.learnFeedback.hidden = true;
+      if (els.learnMatchList) els.learnMatchList.innerHTML = "";
+      if (els.learnOrderBuilt) els.learnOrderBuilt.innerHTML = "";
+      if (els.learnOrderPool) els.learnOrderPool.innerHTML = "";
+      return;
     }
     if (els.learnListenRow) els.learnListenRow.hidden = !question.audioText;
     const passage = $(".learn-reading-passage", els.learnPracticePanel);
@@ -6048,7 +7430,7 @@
           (question.translation ? '<p class="learn-passage-th">' + escapeHtml(question.translation) + '</p>' : "")
         : "";
     }
-    if (els.learnAnswerMode) els.learnAnswerMode.hidden = isOrder || isMatch || isFill;
+    if (els.learnAnswerMode) els.learnAnswerMode.hidden = isOrder || isMatch || isFill || Boolean(learnSession.gameMode);
     syncLearnAnswerModeUi();
     if (els.learnOptions) els.learnOptions.hidden = isOrder || isMatch || isFill || learnAnswerMode !== "choice";
     if (els.learnTypedAnswer) els.learnTypedAnswer.hidden = isOrder || isMatch || !needsTypedAnswer;
@@ -6081,6 +7463,10 @@
         }
       }, 180);
     }
+    if (learnSession.gameMode === "timeAttack") {
+      updateLearningTimeAttack(LEARNING_TIME_ATTACK_SECONDS * 1000);
+      startLearningTimeAttack(entry);
+    }
   }
 
   function normalizeLearnAnswer(value) {
@@ -6094,6 +7480,7 @@
 
   function recordLearningAnswer(entry, correct) {
     const key = learningProgressKey(entry.moduleId, entry.item.id);
+    learnSession.entryResults[learnSession.index] = correct;
     if (!state.learningProgress || typeof state.learningProgress !== "object") {
       state.learningProgress = { lessons: {}, modules: {}, achievements: [] };
     }
@@ -6127,6 +7514,18 @@
     } else {
       learnSession.missed.push(entry);
       Sound.wrong();
+    }
+    if (learnSession.gameMode) {
+      if (correct) {
+        learnSession.combo += 1;
+        learnSession.maxCombo = Math.max(learnSession.maxCombo, learnSession.combo);
+        learnSession.score += 100 + Math.max(0, learnSession.combo - 1) * 25;
+      } else {
+        learnSession.combo = 0;
+        learnSession.lives = Math.max(0, learnSession.lives - 1);
+        if (learnSession.lives === 0) learnSession.gameOver = true;
+      }
+      updateLearningGameHud();
     }
     if (els.learnXpValue) {
       els.learnXpValue.textContent = formatNumber(state.xp) + " XP";
@@ -6181,9 +7580,14 @@
     }
     if (els.learnNext) {
       const lastQuestion = learnSession.index >= learnSession.entries.length - 1;
-      const label = lastQuestion
-        ? learnSession.mode === "exam" ? "ดูผลแบบทดสอบ" : "ดูผลการฝึก"
-        : "ข้อต่อไป";
+      const gameFinished = Boolean(learnSession.gameMode && learnSession.gameOver);
+      const label = gameFinished
+        ? "ดูผลเกม"
+        : lastQuestion
+          ? learnSession.gameMode
+            ? "ดูผลเกม"
+            : learnSession.mode === "exam" ? "ดูผลแบบทดสอบ" : "ดูผลการฝึก"
+          : "ข้อต่อไป";
       const span = $("span", els.learnNext);
       if (span) span.textContent = label;
     }
@@ -6201,11 +7605,11 @@
         }
       });
     }
-    if (els.learnMatchList) {
+    if (els.learnMatchList && question.type === "match") {
       $$(".learn-match-select", els.learnMatchList).forEach((select) => {
         select.disabled = true;
         const index = Number(select.dataset.learnMatch);
-        const pair = question.matchPairs && question.matchPairs[index];
+        const pair = Array.isArray(question.matchPairs) ? question.matchPairs[index] : null;
         select.classList.toggle("is-correct", Boolean(pair && select.value === pair.right));
         select.classList.toggle("is-wrong", Boolean(pair && select.value !== pair.right));
       });
@@ -6226,11 +7630,13 @@
   }
 
   function submitLearningAnswer(answerText) {
-    if (!learnSession || learnSession.answered) return;
+    if (!learnSession || learnSession.answered || learnSession.invalid) return;
     const entry = learnSession.entries[learnSession.index];
     if (!entry) return;
     const question = entry.question;
-    const isMatch = question.type === "match" || Array.isArray(question.matchPairs);
+    const validationError = validateLearningQuestion(question);
+    if (validationError) return;
+    const isMatch = question.type === "match";
     const matchAnswers = learnSession.matchAnswers || {};
     if (isMatch && !learningMatchComplete(question, matchAnswers)) return;
     const answer = isMatch
@@ -6243,8 +7649,11 @@
       }
       return;
     }
+    stopLearningQuestionTimer();
     learnSession.answered = true;
-    const correct = normalizeLearnAnswer(answer) === normalizeLearnAnswer(question.answer);
+    const correct = isMatch
+      ? question.matchPairs.every((pair, index) => normalizeLearnAnswer(matchAnswers[index]) === normalizeLearnAnswer(pair.right))
+      : normalizeLearnAnswer(answer) === normalizeLearnAnswer(question.answer);
     recordLearningAnswer(entry, correct);
     renderLearnFeedback(entry, correct, answer);
   }
@@ -6284,11 +7693,23 @@
     if (!state.learningProgress.lessons || typeof state.learningProgress.lessons !== "object") {
       state.learningProgress.lessons = {};
     }
-    const touched = new Set();
-    learnSession.entries.forEach((entry) => {
+    stopLearningQuestionTimer();
+    const itemResults = new Map();
+    learnSession.entries.forEach((entry, index) => {
       const key = learningProgressKey(entry.moduleId, entry.item.id);
-      if (touched.has(key)) return;
-      touched.add(key);
+      let result = itemResults.get(key);
+      if (!result) {
+        result = { planned: 0, answered: 0, allCorrect: true };
+        itemResults.set(key, result);
+      }
+      result.planned += 1;
+      if (typeof learnSession.entryResults[index] === "boolean") {
+        result.answered += 1;
+        if (!learnSession.entryResults[index]) result.allCorrect = false;
+      }
+    });
+    itemResults.forEach((result, key) => {
+      if (result.answered !== result.planned) return;
       const stats = state.learningProgress.lessons[key] || {
         attempts: 0,
         answered: 0,
@@ -6297,6 +7718,7 @@
         lastCorrect: null
       };
       stats.completed = true;
+      stats.lastCorrect = result.allCorrect;
       state.learningProgress.lessons[key] = stats;
     });
     if (learnSession.moduleId !== "review") {
@@ -6334,6 +7756,8 @@
       moduleId: learnSession.moduleId,
       lessonId: learnSession.lessonId,
       mode: learnSession.mode,
+      gameMode: learnSession.gameMode || null,
+      grammarStage: learnSession.grammarStage || null,
       entries: learnSession.entries.slice()
     };
     const route = {
@@ -6354,9 +7778,14 @@
   function startLearningSession(moduleId, lessonId, options) {
     const opts = options || {};
     const mode = opts.mode || (lessonId ? "lesson" : "practice");
+    const gameMode = mode === "game" && LEARNING_GAME_MODES[opts.gameMode] ? opts.gameMode : null;
     const entries = Array.isArray(opts.entries)
       ? opts.entries.slice()
       : buildLearningEntries(moduleId, lessonId);
+    if (mode === "game" && !gameMode) {
+      showToast("เลือกรูปแบบเกมก่อนเริ่มเล่น");
+      return;
+    }
     if (!entries.length) {
       showToast("ยังไม่มีบทเรียนให้ฝึกในระดับที่เลือก");
       return;
@@ -6369,16 +7798,26 @@
       showToast("หมวดนี้ยังมีคำถามไม่ครบ 10 ข้อ");
       return;
     }
+    stopLearningQuestionTimer();
     learnSession = {
       moduleId: moduleId,
       lessonId: lessonId || null,
       mode: mode,
+      gameMode: gameMode,
+      grammarStage: gameMode ? opts.grammarStage || null : null,
       entries: entries,
       index: 0,
       correct: 0,
       xpEarned: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      lives: gameMode ? LEARNING_GAME_LIVES : 0,
+      gameOver: false,
       answered: false,
+      invalid: false,
       finished: false,
+      entryResults: [],
       missed: [],
       currentChoices: [],
       orderTokens: [],
@@ -6392,6 +7831,25 @@
       moduleId: moduleId,
       lessonId: lessonId || null
     }, { focus: true });
+  }
+
+  function startLearningGrammarGame() {
+    if (learnRoute.view !== "module" || learnRoute.moduleId !== "grammar") return;
+    if (!grammarStageUnlocked(selectedGrammarStage)) {
+      showToast("ผ่านด่านก่อนหน้าให้ครบเพื่อปลดล็อกด่านนี้");
+      return;
+    }
+    const entries = buildGrammarGameEntries(selectedGrammarStage, selectedLearningGameMode);
+    if (!entries.length) {
+      showToast("ด่านนี้ยังไม่มีคำถามพร้อมเล่น");
+      return;
+    }
+    startLearningSession("grammar", null, {
+      mode: "game",
+      gameMode: selectedLearningGameMode,
+      grammarStage: selectedGrammarStage,
+      entries: entries
+    });
   }
 
   function startLearningWeakReview() {
@@ -6412,34 +7870,47 @@
   function renderLearningResult() {
     if (!learnSession || !els.learnResultScore) return;
     const total = learnSession.entries.length;
-    const accuracy = total ? Math.round((learnSession.correct / total) * 100) : 0;
+    const answered = learnSession.entryResults.filter((result) => typeof result === "boolean").length;
+    const accuracy = answered ? Math.round((learnSession.correct / answered) * 100) : 0;
     const isExam = learnSession.mode === "exam";
+    const isGame = Boolean(learnSession.gameMode);
     const passed = isExam && total === LEARNING_QUIZ_LENGTH && learnSession.correct >= LEARNING_PASS_SCORE;
+    const gameStagePassed = isGame && grammarStagePassed(learnSession.grammarStage);
     const needsReview = isExam && !passed;
     const title = learnSession.moduleId === "review"
       ? "ทบทวนเสร็จแล้ว"
-      : isExam
-        ? passed ? "สอบผ่านแล้ว!" : "ต้องทบทวนก่อนสอบซ้ำ"
-        : "ฝึกเสร็จแล้ว";
+      : isGame
+        ? learnSession.gameOver ? "หมดโอกาสแล้ว" : "จบรอบแล้ว!"
+        : isExam
+          ? passed ? "สอบผ่านแล้ว!" : "ต้องทบทวนก่อนสอบซ้ำ"
+          : "ฝึกเสร็จแล้ว";
     if (els.learnResultCard) {
-      els.learnResultCard.classList.toggle("is-passed", passed);
-      els.learnResultCard.classList.toggle("is-not-passed", needsReview);
+      els.learnResultCard.classList.toggle("is-passed", passed || gameStagePassed);
+      els.learnResultCard.classList.toggle("is-not-passed", needsReview || (isGame && learnSession.gameOver));
     }
     if (els.learnResultTitle) els.learnResultTitle.textContent = title;
     if (els.learnResultCopy) {
-      els.learnResultCopy.textContent = isExam
-        ? "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ • ต้องได้อย่างน้อย " + LEARNING_PASS_SCORE + "/10 เพื่อผ่าน" +
-          (passed ? " • คะแนนดีที่สุด " + learningModuleProgress(learnSession.moduleId).bestScore + "/10" : " • เปิดบทเรียนที่พลาดและอ่านก่อนสอบซ้ำ")
-        : "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ" +
-          (learnSession.missed.length ? " • บทที่พลาดจะถูกเพิ่มไว้ในรายการทบทวน" : " • ความคืบหน้าบันทึกไว้ในอุปกรณ์นี้");
+      els.learnResultCopy.textContent = isGame
+        ? "ตอบถูก " + learnSession.correct + " จาก " + answered + " ข้อที่ตอบ • ได้ " + formatNumber(learnSession.score) + " คะแนน • คอมโบสูงสุด x" + learnSession.maxCombo +
+          (gameStagePassed
+            ? " • ผ่านด่าน " + learnSession.grammarStage + " แล้ว ปลดล็อกด่าน " + currentGrammarStage()
+            : " • ตอบถูกครบทุกบทในด่าน " + learnSession.grammarStage + " เพื่อปลดล็อกด่านถัดไป")
+        : isExam
+          ? "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ • ต้องได้อย่างน้อย " + LEARNING_PASS_SCORE + "/10 เพื่อผ่าน" +
+            (passed ? " • คะแนนดีที่สุด " + learningModuleProgress(learnSession.moduleId).bestScore + "/10" : " • เปิดบทเรียนที่พลาดและอ่านก่อนสอบซ้ำ")
+          : "ตอบถูก " + learnSession.correct + " จาก " + total + " ข้อ" +
+            (learnSession.missed.length ? " • บทที่พลาดจะถูกเพิ่มไว้ในรายการทบทวน" : " • ความคืบหน้าบันทึกไว้ในอุปกรณ์นี้");
     }
-    els.learnResultScore.textContent = learnSession.correct + "/" + total;
+    els.learnResultScore.textContent = learnSession.correct + "/" + (isGame ? answered : total);
     if (els.learnResultAccuracy) els.learnResultAccuracy.textContent = accuracy + "%";
     if (els.learnResultXp) els.learnResultXp.textContent = "+" + learnSession.xpEarned;
+    if (els.learnResultPoints) els.learnResultPoints.textContent = formatNumber(learnSession.score || 0);
+    if (els.learnResultCombo) els.learnResultCombo.textContent = "x" + (learnSession.maxCombo || 0);
     const missedEntries = needsReview
       ? Array.from(new Map(learnSession.missed.map((entry) => [entry.item.id, entry])).values())
       : learnSession.missed;
     if (els.learnResultReview) els.learnResultReview.hidden = missedEntries.length === 0;
+    if (els.learnResultReviewErrors) els.learnResultReviewErrors.hidden = missedEntries.length === 0;
     if (els.learnResultMissed) {
       els.learnResultMissed.innerHTML = missedEntries.map((entry) =>
         '<li><div><strong>' + escapeHtml(learningItemTitle(entry.moduleId, entry.item)) +
@@ -6452,7 +7923,7 @@
     if (els.learnResultRepeat) {
       els.learnResultRepeat.hidden = needsReview;
       const label = $("span", els.learnResultRepeat);
-      if (label) label.textContent = isExam ? "ทำแบบทดสอบอีกครั้ง" : "ฝึกอีกครั้ง";
+      if (label) label.textContent = isGame ? "เล่นโหมดนี้อีกครั้ง" : isExam ? "ทำแบบทดสอบอีกครั้ง" : "ฝึกอีกครั้ง";
     }
     if (els.learnResultModule) {
       const span = $("span", els.learnResultModule);
@@ -6463,6 +7934,7 @@
 
   function renderHome() {
     normalizeState();
+    evaluateDailyQuests();
     renderHomeHeader();
     renderGoal();
     renderWeeklyHistory();
@@ -6471,7 +7943,7 @@
     syncLibraryEntry();
     renderMissedReviewCard();
     renderDueReviewCard();
-    renderDailyChallengeCard();
+    renderDailyQuestsCard();
     renderDailyWord();
     updateHomeLearningEntry();
   }
@@ -6498,6 +7970,7 @@
   }
 
   function goHome() {
+    stopLearningQuestionTimer();
     stopQuizTimer();
     stopMatchTimer();
     clearMatchPending();
@@ -6730,6 +8203,7 @@
             '<span class="lane-word-en">' +
             escapeHtml(word.word) +
             "</span>" +
+            wordNoteIndicatorHtml(word.id) +
             (phonetic
               ? '<span class="lane-word-ipa">' +
                 escapeHtml(phonetic) +
@@ -7112,9 +8586,12 @@
       Math.min(toNumber(index), STAGGER_CAP) +
       '">' +
       '<div class="favorite-copy">' +
+      '<div class="favorite-word-row">' +
       '<h3 class="favorite-word">' +
       escapeHtml(word.word) +
       "</h3>" +
+      wordNoteIndicatorHtml(word.id) +
+      "</div>" +
       (phonetic
         ? '<p class="word-phonetic favorite-phonetic">' +
           escapeHtml(phonetic) +
@@ -7172,6 +8649,7 @@
       '<h3 class="favorite-word">' +
       escapeHtml(word.word) +
       "</h3>" +
+      wordNoteIndicatorHtml(word.id) +
       '<span class="vocabulary-search-level" aria-label="ระดับ CEFR ' +
       escapeHtml(level) +
       '">' +
@@ -7579,6 +9057,46 @@
     );
   }
 
+  function wordNoteSectionHtml(word) {
+    const note = wordNoteText(word.id);
+    const editing = wordNoteEditorId === word.id;
+    const contents = editing
+      ? '<form class="word-note-form" data-word-note-form>' +
+        '<label class="word-note-editor-label" for="word-note-input">เขียนบันทึกส่วนตัว</label>' +
+        '<textarea class="word-note-input" id="word-note-input" data-word-note-input name="note" rows="4" maxlength="' +
+        WORD_NOTE_MAX_LENGTH +
+        '" aria-describedby="word-note-help" aria-label="บันทึกส่วนตัวสำหรับ ' +
+        escapeHtml(word.word) +
+        '">' +
+        escapeHtml(note) +
+        "</textarea>" +
+        '<p class="word-note-help" id="word-note-help">ไม่เกิน ' +
+        WORD_NOTE_MAX_LENGTH +
+        ' ตัวอักษร</p>' +
+        '<div class="word-note-actions">' +
+        '<button class="primary-button word-note-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>บันทึก</span></button>' +
+        '<button class="secondary-button word-note-button" type="button" data-word-note-cancel>ยกเลิก</button>' +
+        "</div></form>"
+      : (note
+          ? '<p class="word-note-text">' + escapeHtml(note) + "</p>"
+          : '<p class="word-note-empty">ยังไม่มีบันทึกส่วนตัวสำหรับคำนี้</p>') +
+        '<div class="word-note-actions">' +
+        '<button class="secondary-button word-note-button" type="button" data-word-note-edit><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg><span>' +
+        (note ? "แก้ไขบันทึก" : "เพิ่มบันทึก") +
+        "</span></button>" +
+        (note
+          ? '<button class="secondary-button word-note-button word-note-remove" type="button" data-word-note-remove><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span>ลบบันทึก</span></button>'
+          : "") +
+        "</div>";
+
+    return (
+      '<section class="word-detail-section word-detail-note" aria-labelledby="word-note-title">' +
+      '<h3 id="word-note-title">บันทึกส่วนตัว</h3>' +
+      contents +
+      "</section>"
+    );
+  }
+
   function renderWordDetail(word) {
     if (!word || !els.wordDetailContent) return;
     const phonetic = formatPhonetic(word.phonetic);
@@ -7639,6 +9157,7 @@
       "</p>" +
       "</section>" +
       exampleHtml +
+      wordNoteSectionHtml(word) +
       wordDetailTopicsHtml(word) +
       '<div class="word-detail-actions" role="group" aria-label="การจัดการคำศัพท์">' +
       '<button class="secondary-button word-detail-action word-detail-audio" type="button" data-speak="' +
@@ -7672,6 +9191,7 @@
     }
     flushVocabularySearchRecentSave();
     currentWordDetailId = word.id;
+    wordNoteEditorId = null;
     Sound.click();
     cancelSpeech();
     renderWordDetail(word);
@@ -7692,7 +9212,10 @@
   }
 
   function startVocabularySearchQuiz(modeOverride) {
-    const matchingWords = vocabularySearchState.matches.slice(0, QUIZ_LENGTH);
+    const matchingWords = vocabularySearchState.matches.slice(
+      0,
+      Math.min(getConfiguredQuizLength(), QUIZ_LENGTH)
+    );
     if (!matchingWords.length) return;
     startQuiz("all", null, matchingWords, modeOverride, null, {
       fromSearch: true
@@ -7806,9 +9329,12 @@
       Math.min(toNumber(index), STAGGER_CAP) +
       '">' +
       '<div class="favorite-copy">' +
+      '<div class="favorite-word-row">' +
       '<h3 class="favorite-word">' +
       escapeHtml(word.word) +
       "</h3>" +
+      wordNoteIndicatorHtml(word.id) +
+      "</div>" +
       (phonetic
         ? '<p class="word-phonetic favorite-phonetic">' +
           escapeHtml(phonetic) +
@@ -8336,6 +9862,7 @@
               escapeHtml(level) +
               "</span>"
             : "") +
+          wordNoteIndicatorHtml(word.id) +
           "</span>" +
           favoriteToggleButtonHtml(word, {
             className: "mini-audio topic-card-favorite"
@@ -8822,7 +10349,9 @@
       (els.restoreModal && !els.restoreModal.hidden) ||
       (els.startConfirmModal && !els.startConfirmModal.hidden) ||
       (els.listPickerModal && !els.listPickerModal.hidden) ||
-      (els.listNameModal && !els.listNameModal.hidden);
+      (els.listNameModal && !els.listNameModal.hidden) ||
+      (els.quizSettings && els.quizSettings.open) ||
+      (els.achievementShareDialog && els.achievementShareDialog.open);
     document.body.classList.toggle("modal-open", Boolean(anyOpen));
   }
 
@@ -8877,6 +10406,15 @@
   }
 
   function closeOpenModalsImmediately() {
+    if (els.quizSettings && els.quizSettings.open) els.quizSettings.close();
+    if (
+      els.achievementShareDialog &&
+      els.achievementShareDialog.open &&
+      typeof els.achievementShareDialog.close === "function"
+    ) {
+      els.achievementShareDialog.close();
+    }
+    releaseAchievementShareSession();
     [
       els.resetModal,
       els.restoreModal,
@@ -9017,80 +10555,6 @@
     }
   }
 
-  function startDailyChallenge(categoryId) {
-    startQuiz(
-      categoryId || activeCategory,
-      null,
-      null,
-      null,
-      null,
-      { daily: true }
-    );
-  }
-
-  function openDailyChallengeConfirm(trigger) {
-    const categoryId = activeCategory;
-
-    if (bankLoading && state.levelFilter !== "all") {
-      showToast("กำลังโหลดคลังคำ 3,000+ รอสักครู่");
-      return;
-    }
-
-    const available = selectedWords(categoryId).length;
-    if (!available) {
-      showToast(
-        state.levelFilter !== "all"
-          ? "ไม่มีคำในระดับนี้ ลองเปลี่ยนระดับดูนะ"
-          : "ยังไม่มีคำในหมวดนี้"
-      );
-      return;
-    }
-
-    const daily = dailyChallengeState();
-    const difficulty = getDifficulty();
-    const quizMode = getQuizMode();
-    const categoryName =
-      categoryId === "all" ? "ทั้งหมด" : categoryLabel(categoryId);
-    const levelText = levelLabelForStartConfirm(state.levelFilter);
-    const bonusText = daily.completed
-      ? "วันนี้ทำแล้ว " +
-        formatNumber(daily.score) +
-        "/" +
-        formatNumber(daily.total || QUIZ_LENGTH) +
-        " ข้อ • เล่นซ้ำได้ตามปกติ"
-      : "+" +
-        formatNumber(DAILY_CHALLENGE_BONUS_XP) +
-        " XP เมื่อจบครั้งแรกวันนี้";
-
-    openStartConfirm({
-      trigger: trigger || null,
-      icon: "calendar-star",
-      title: "ยืนยันท้าทายรายวัน?",
-      rows: [
-        { label: "หมวดคำ", value: categoryName },
-        { label: "ระดับคำ", value: levelText },
-        {
-          label: "ความยาก",
-          value:
-            difficulty.label +
-            " • " +
-            difficulty.seconds +
-            " วิ • " +
-            difficulty.optionCount +
-            " ตัวเลือก",
-          highlight: true
-        },
-        { label: "รูปแบบคำถาม", value: quizMode.label + " • " + quizMode.hint },
-        { label: "จำนวนข้อ", value: Math.min(QUIZ_LENGTH, available) + " ข้อ" },
-        { label: "โบนัสรายวัน", value: bonusText }
-      ],
-      note: "ชุดคำวันนี้ถูกกำหนดจากวันที่ หมวด ระดับ และรูปแบบคำถาม เล่นซ้ำได้ชุดเดิมจนถึงเที่ยงคืน",
-      action: function () {
-        startDailyChallenge(categoryId);
-      }
-    });
-  }
-
   function openHomeModeConfirm(mode, trigger) {
     const categoryId = activeCategory;
     const categoryName =
@@ -9131,7 +10595,10 @@
 
     if (mode === "sentence") {
       const sentencePool = selectedWords(categoryId);
-      const sentenceAvailable = countSentenceEligible(sentencePool);
+      const sentenceAvailable = countSentenceEligible(
+        sentencePool,
+        getConfiguredQuizLength()
+      );
       if (!sentenceAvailable) {
         showToast(
           state.levelFilter !== "all"
@@ -9504,7 +10971,10 @@
     progressMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     selectedProgressDate = todayKey(now);
     closeRestoreModal(true);
+    evaluateDailyQuests();
     renderHome();
+    renderGoal();
+    renderDailyQuestsCard();
     renderMonthlyProgress();
     showToast("กู้คืนความคืบหน้าแล้ว");
   }
@@ -9623,24 +11093,32 @@
     };
   }
 
-  function countSentenceEligible(pool) {
+  function countSentenceEligible(pool, limit) {
     if (!Array.isArray(pool) || !pool.length) return 0;
+    const max =
+      limit === undefined
+        ? QUIZ_LENGTH
+        : Math.max(1, Math.floor(toNumber(limit)));
     let count = 0;
     for (let index = 0; index < pool.length; index += 1) {
-      if (count >= QUIZ_LENGTH) break;
+      if (count >= max) break;
       if (sentenceExampleData(pool[index])) count += 1;
     }
     return count;
   }
 
-  function buildSentenceQuizDeck(pool, optionCount, random) {
+  function buildSentenceQuizDeck(pool, optionCount, random, limit) {
     const eligible = [];
     (pool || []).forEach((word) => {
       const exampleData = sentenceExampleData(word);
       if (exampleData) eligible.push({ word: word, data: exampleData });
     });
 
-    const picked = shuffle(eligible, random).slice(0, QUIZ_LENGTH);
+    const max =
+      limit === undefined
+        ? QUIZ_LENGTH
+        : Math.max(1, Math.floor(toNumber(limit)));
+    const picked = shuffle(eligible, random).slice(0, max);
     const distractorsNeeded = Math.max(1, (optionCount || 4) - 1);
     const keyOf = (value) => String(value || "").trim().toLowerCase();
     const poolCandidates = shuffle(eligible.map((entry) => entry.word), random);
@@ -9687,10 +11165,14 @@
     });
   }
 
-  function buildQuizDeck(pool, optionCount, mode, random, pickedWords) {
+  function buildQuizDeck(pool, optionCount, mode, random, pickedWords, limit) {
+    const max =
+      limit === undefined
+        ? QUIZ_LENGTH
+        : Math.max(1, Math.floor(toNumber(limit)));
     const picked = Array.isArray(pickedWords)
       ? pickedWords.slice()
-      : shuffle(pool, random).slice(0, QUIZ_LENGTH);
+      : shuffle(pool, random).slice(0, max);
     const distractorsNeeded = Math.max(1, (optionCount || 4) - 1);
     const reverse = mode === "reverse" || mode === "typed";
     const keyOf = (value) => String(value || "").trim().toLowerCase();
@@ -9755,7 +11237,6 @@
     const topic = topicId ? LIBRARY_TOPIC_BY_ID.get(topicId) : null;
     if (topicId && !topic) return;
 
-    const dailyChallenge = Boolean(options && options.daily);
     const fromSearch = Boolean(options && options.fromSearch);
     const customPool = Array.isArray(poolOverride) ? poolOverride.slice() : null;
     const listId =
@@ -9789,17 +11270,12 @@
         ? topicPracticeWords(topic.id)
         : selectedWords(category);
     const difficulty = getDifficulty();
-    const dailyRandom = dailyChallenge
-      ? createSeededRandom(
-          [todayKey(), category, state.levelFilter || "all", mode].join("|")
-        )
-      : null;
     const runMode =
-      !dailyChallenge &&
       mode !== "sentence" &&
       getQuizRunMode().id === "endless"
         ? "endless"
         : "standard";
+    const deckLimit = getConfiguredQuizLength();
     let endlessRemaining = [];
     let deck;
 
@@ -9816,8 +11292,20 @@
     } else {
       deck =
         mode === "sentence"
-          ? buildSentenceQuizDeck(pool, difficulty.optionCount, dailyRandom)
-          : buildQuizDeck(pool, difficulty.optionCount, mode, dailyRandom);
+          ? buildSentenceQuizDeck(
+              pool,
+              difficulty.optionCount,
+              null,
+              deckLimit
+            )
+          : buildQuizDeck(
+              pool,
+              difficulty.optionCount,
+              mode,
+              null,
+              null,
+              deckLimit
+            );
     }
 
     if (!deck.length) {
@@ -9849,7 +11337,6 @@
     quiz.origin = origin;
     quiz.mode = mode;
     quiz.runMode = runMode;
-    quiz.dailyChallenge = dailyChallenge;
     quiz.fromSearch = fromSearch;
     quiz.sourcePool = pool.slice();
     quiz.endlessRemaining = endlessRemaining;
@@ -9877,13 +11364,8 @@
 
     if (els.quizXpLive) els.quizXpLive.textContent = "+0";
     if (els.quizTitle) {
-      const title = dailyChallenge
-        ? mode === "text"
-          ? "ท้าทายรายวัน"
-          : mode === "sentence"
-            ? "ท้าทายรายวัน • เติมคำในประโยค"
-            : "ท้าทายรายวัน • " + QUIZ_MODES[mode].label
-        : mode === "sentence"
+      const title =
+        mode === "sentence"
           ? "เติมคำในประโยค"
           : mode === "text"
             ? "ล่าคำศัพท์"
@@ -9913,6 +11395,8 @@
     const seconds = quiz.seconds || QUIZ_SECONDS;
     const listening = quiz.mode === "listening";
     const typedMode = quiz.mode === "typed";
+    const dictationMode = quiz.mode === "dictation";
+    const typedAnswerMode = typedMode || dictationMode;
     const reverse = quiz.mode === "reverse" || typedMode;
     const sentenceMode = quiz.mode === "sentence";
 
@@ -9932,6 +11416,8 @@
     quiz.answered = false;
     quiz.pendingGain = 0;
     quiz.selectedIndex = -1;
+    quiz.hintRevealed = [];
+    quiz.hintShown = false;
     quiz.lastTickSecond = -1;
     quiz.timeLeft = seconds;
     quiz.deadline = window.performance.now() + seconds * 1000;
@@ -9940,18 +11426,21 @@
       els.quizQuestionCard.classList.toggle("is-listening", listening);
       els.quizQuestionCard.classList.toggle("is-reverse", reverse);
       els.quizQuestionCard.classList.toggle("is-typed", typedMode);
+      els.quizQuestionCard.classList.toggle("is-dictation", dictationMode);
       els.quizQuestionCard.classList.toggle("is-sentence", sentenceMode);
     }
     if (els.quizSticker) {
       els.quizSticker.textContent = listening
         ? "ฟังเสียงแล้วคำนี้แปลว่าอะไร?"
-        : typedMode
-          ? "เห็นความหมาย แล้วพิมพ์คำภาษาอังกฤษ"
-          : reverse
-            ? "ความหมายไทยนี้ตรงกับคำภาษาอังกฤษคำไหน?"
-            : sentenceMode
-              ? "เลือกคำที่หายไปในประโยค"
-              : "คำนี้แปลว่าอะไร?";
+        : dictationMode
+          ? "ฟังเสียงแล้วพิมพ์คำที่ได้ยิน"
+          : typedMode
+            ? "เห็นความหมาย แล้วพิมพ์คำภาษาอังกฤษ"
+            : reverse
+              ? "ความหมายไทยนี้ตรงกับคำภาษาอังกฤษคำไหน?"
+              : sentenceMode
+                ? "เลือกคำที่หายไปในประโยค"
+                : "คำนี้แปลว่าอะไร?";
     }
     if (els.quizWord) {
       if (listening) {
@@ -9959,6 +11448,19 @@
         els.quizWord.setAttribute(
           "aria-label",
           "ฟังเสียงคำนี้แล้วเลือกความหมายที่ถูกต้อง"
+        );
+        els.quizWord.classList.remove(
+          "is-long",
+          "is-xlong",
+          "is-reverse",
+          "is-sentence"
+        );
+        els.quizWord.classList.add("is-listening");
+      } else if (dictationMode) {
+        els.quizWord.textContent = "ฟังแล้วพิมพ์คำนี้";
+        els.quizWord.setAttribute(
+          "aria-label",
+          "ฟังเสียงคำนี้แล้วพิมพ์คำที่ได้ยิน"
         );
         els.quizWord.classList.remove(
           "is-long",
@@ -10006,7 +11508,7 @@
     }
     if (els.quizPhonetic) {
       const phoneticText =
-        listening || reverse || sentenceMode
+        listening || dictationMode || reverse || sentenceMode
           ? ""
           : formatPhonetic(question.word.phonetic);
       els.quizPhonetic.textContent = phoneticText;
@@ -10019,14 +11521,17 @@
       );
     }
     if (els.quizAudio) {
-      els.quizAudio.hidden = listening || reverse || sentenceMode;
+      els.quizAudio.hidden =
+        listening || dictationMode || reverse || sentenceMode;
       els.quizAudio.setAttribute(
         "aria-label",
-        listening ? "ฟังเสียงคำอีกครั้ง" : "ฟังเสียงคำว่า " + question.word.word
+        listening || dictationMode
+          ? "ฟังเสียงคำอีกครั้ง"
+          : "ฟังเสียงคำว่า " + question.word.word
       );
     }
     if (els.quizReplay) {
-      els.quizReplay.hidden = !listening;
+      els.quizReplay.hidden = !(listening || dictationMode);
       els.quizReplay.setAttribute("aria-label", "ฟังเสียงคำอีกครั้ง");
     }
     const endless = quiz.runMode === "endless";
@@ -10073,7 +11578,12 @@
     }
     if (els.quizFeedbackAudio) els.quizFeedbackAudio.hidden = true;
 
-    if (els.quizTypedForm) els.quizTypedForm.hidden = !typedMode;
+    if (els.quizTypedForm) els.quizTypedForm.hidden = !typedAnswerMode;
+    if (els.quizAnswerHelp) {
+      els.quizAnswerHelp.textContent = dictationMode
+        ? "พิมพ์คำภาษาอังกฤษที่คุณได้ยิน"
+        : "พิมพ์คำภาษาอังกฤษตามความหมายบนการ์ด";
+    }
     if (els.quizAnswerInput) {
       els.quizAnswerInput.value = "";
       els.quizAnswerInput.disabled = false;
@@ -10086,6 +11596,8 @@
     if (els.quizHintButton) {
       els.quizHintButton.disabled = false;
       els.quizHintButton.setAttribute("aria-expanded", "false");
+      const hintButtonLabel = els.quizHintButton.querySelector("span");
+      if (hintButtonLabel) hintButtonLabel.textContent = "แสดงขีดคำใบ้";
     }
     if (els.quizHintText) {
       els.quizHintText.textContent = "";
@@ -10094,8 +11606,8 @@
     if (els.quizAnswerSubmit) els.quizAnswerSubmit.disabled = false;
 
     if (els.quizOptions) {
-      els.quizOptions.hidden = typedMode;
-      els.quizOptions.innerHTML = typedMode
+      els.quizOptions.hidden = typedAnswerMode;
+      els.quizOptions.innerHTML = typedAnswerMode
         ? ""
         : question.options
             .map((option, index) => {
@@ -10125,12 +11637,12 @@
 
     quiz.timerId = window.setInterval(tickQuizTimer, 80);
 
-    if (listening) {
+    if (listening || dictationMode) {
       speak(question.word.word);
     }
 
     window.requestAnimationFrame(() => {
-      const focusTarget = typedMode ? els.quizAnswerInput : els.quizWord;
+      const focusTarget = typedAnswerMode ? els.quizAnswerInput : els.quizWord;
       if (activeScreen === "quiz" && !quiz.answered && focusTarget) {
         focusTarget.focus({ preventScroll: false });
       }
@@ -10190,6 +11702,8 @@
     const question = quiz.deck[quiz.index];
     if (!question) return;
     const typedMode = quiz.mode === "typed";
+    const dictationMode = quiz.mode === "dictation";
+    const typedAnswerMode = typedMode || dictationMode;
     const reverse = quiz.mode === "reverse" || typedMode;
     const sentenceMode = quiz.mode === "sentence";
 
@@ -10214,19 +11728,22 @@
     }
 
     const selectedIndex =
-      typedMode || timedOut || optionIndex === null || optionIndex === undefined
+      typedAnswerMode ||
+      timedOut ||
+      optionIndex === null ||
+      optionIndex === undefined
         ? -1
         : optionIndex;
     const selectedOption =
       selectedIndex >= 0 ? question.options[selectedIndex] : null;
     const typedAnswer =
-      typedMode && els.quizAnswerInput ? els.quizAnswerInput.value : "";
+      typedAnswerMode && els.quizAnswerInput ? els.quizAnswerInput.value : "";
     const normalizeAnswer = (value) =>
       String(value || "")
         .trim()
         .toLowerCase()
         .replace(/\s+/g, " ");
-    const isCorrect = typedMode
+    const isCorrect = typedAnswerMode
       ? !timedOut &&
         normalizeAnswer(typedAnswer) === normalizeAnswer(question.word.word)
       : Boolean(selectedOption && selectedOption.correct);
@@ -10306,7 +11823,7 @@
       });
     }
 
-    if (typedMode) {
+    if (typedAnswerMode) {
       if (els.quizAnswerInput) els.quizAnswerInput.disabled = true;
       if (els.quizAnswerSubmit) els.quizAnswerSubmit.disabled = true;
       if (els.quizHintButton) els.quizHintButton.disabled = true;
@@ -10358,12 +11875,17 @@
               " XP — กลับมาล่าคำต่อไปกัน!"
             : sentenceMode
               ? "เยี่ยม! จำคำนี้ให้ขึ้นใจ"
-              : reverse
-                ? "เยี่ยม! จำคำภาษาอังกฤษนี้ให้ขึ้นใจ"
-                : "เยี่ยม! จำความหมายนี้ให้ขึ้นใจ";
+              : dictationMode
+                ? "เยี่ยม! ฟังเก่งและสะกดถูกต้อง"
+                : reverse
+                  ? "เยี่ยม! จำคำภาษาอังกฤษนี้ให้ขึ้นใจ"
+                  : "เยี่ยม! จำความหมายนี้ให้ขึ้นใจ";
       } else if (sentenceMode) {
         els.quizFeedbackSub.textContent =
           "คำที่ถูกต้องคือ “" + question.word.word + "”";
+      } else if (dictationMode) {
+        els.quizFeedbackSub.textContent =
+          "คำภาษาอังกฤษที่คุณได้ยินคือ “" + question.word.word + "”";
       } else if (reverse) {
         els.quizFeedbackSub.textContent =
           "คำภาษาอังกฤษที่ถูกคือ “" + question.word.word + "”";
@@ -10374,16 +11896,17 @@
     }
 
     const listening = quiz.mode === "listening";
-    const revealAnswer = listening || reverse || sentenceMode;
+    const revealAnswer = listening || dictationMode || reverse || sentenceMode;
     if (els.quizFeedbackReveal) {
       els.quizFeedbackReveal.hidden = !revealAnswer;
       if (revealAnswer) {
         if (els.quizFeedbackRevealLabel) {
-          els.quizFeedbackRevealLabel.textContent = reverse
-            ? "คำตอบภาษาอังกฤษ"
-            : sentenceMode
-              ? "คำที่หายไป"
-              : "คำที่คุณได้ยิน";
+          els.quizFeedbackRevealLabel.textContent =
+            reverse || dictationMode
+              ? "คำตอบภาษาอังกฤษ"
+              : sentenceMode
+                ? "คำที่หายไป"
+                : "คำที่คุณได้ยิน";
         }
         if (els.quizFeedbackWord) {
           els.quizFeedbackWord.textContent = question.word.word;
@@ -10507,12 +12030,16 @@
     normalizeState();
     const historyEntry = dailyHistoryEntry(todayKey());
     historyEntry.sessions += 1;
+    if (result.mode === "quiz") {
+      historyEntry.quizRounds += 1;
+    }
     const reviewedWords = Math.max(
       0,
       Math.round(toNumber(result.wordsReviewed))
     );
     if (reviewedWords > 0) historyEntry.words += reviewedWords;
     saveState();
+    evaluateDailyQuests();
     const goalJustCompleted = checkGoalCelebration();
 
     if (els.resultXpPill) {
@@ -10573,6 +12100,7 @@
             "<strong>" +
             escapeHtml(word.word) +
             "</strong>" +
+            wordNoteIndicatorHtml(word.id) +
             (formatPhonetic(word.phonetic)
               ? '<span class="missed-phonetic">' +
                 escapeHtml(formatPhonetic(word.phonetic)) +
@@ -10664,27 +12192,8 @@
     const favoritesOnly = quiz.favoritesOnly;
     const listId = quiz.listId || null;
     const quizMode = quiz.mode;
-    const dailyChallenge = Boolean(quiz.dailyChallenge);
     const fromSearch = Boolean(quiz.fromSearch);
-    let xpEarned = quiz.xpEarned;
-    let dailyBonusXp = 0;
-
-    if (dailyChallenge) {
-      const today = todayKey();
-      const daily = dailyChallengeState();
-      if (!daily.completed) {
-        dailyBonusXp = DAILY_CHALLENGE_BONUS_XP;
-        state.dailyChallenge = {
-          date: today,
-          completed: true,
-          score: correct,
-          total: total,
-          bonusXp: dailyBonusXp
-        };
-        awardXp(dailyBonusXp);
-        xpEarned += dailyBonusXp;
-      }
-    }
+    const xpEarned = quiz.xpEarned;
 
     let badgeIcon = "i-trophy";
     let badgeTone = "";
@@ -10729,10 +12238,6 @@
       badgeTone = "is-try";
     }
 
-    if (dailyBonusXp > 0) {
-      copy += " รับโบนัสรายวัน +" + String(dailyBonusXp) + " XP แล้ว";
-    }
-
     const stats = [
       { label: "ตอบถูก/ตอบแล้ว", value: correct + "/" + attempted },
       {
@@ -10741,12 +12246,6 @@
       },
       { label: "คอมโบสูงสุด", value: "x" + String(quiz.bestCombo) }
     ];
-    if (dailyBonusXp > 0) {
-      stats.push({
-        label: "โบนัสรายวัน",
-        value: "+" + String(dailyBonusXp) + " XP"
-      });
-    }
 
     showResult({
       mode: "quiz",
@@ -10759,9 +12258,7 @@
       missed: missed,
       fromSearch: fromSearch,
       replay: function () {
-        if (dailyChallenge) {
-          startQuiz(category, null, null, quizMode, null, { daily: true });
-        } else if (fromSearch) {
+        if (fromSearch) {
           startVocabularySearchQuiz(quizMode);
         } else if (listId) {
           startListQuiz(listId, quizMode);
@@ -10782,11 +12279,7 @@
             );
           }
         : null,
-      kicker: lostByTimeout
-        ? "จบเกมนิรันดร์"
-        : dailyChallenge
-          ? "ท้าทายรายวันสำเร็จ"
-          : "ภารกิจสำเร็จ",
+      kicker: lostByTimeout ? "จบเกมนิรันดร์" : "ภารกิจสำเร็จ",
       title: title,
       copy: copy,
       badgeIcon: badgeIcon,
@@ -10950,6 +12443,11 @@
     if (els.flashMeaning) els.flashMeaning.textContent = word.meaning;
     if (els.flashExampleEn) els.flashExampleEn.textContent = word.example;
     if (els.flashExampleTh) els.flashExampleTh.textContent = word.exampleTh;
+    if (els.flashNote) {
+      const note = wordNoteText(word.id);
+      els.flashNote.textContent = note ? "บันทึกส่วนตัว: " + note : "";
+      els.flashNote.hidden = !note;
+    }
     if (els.flashActions) els.flashActions.hidden = true;
     if (els.flashFlip) els.flashFlip.hidden = false;
     if (els.flashAudio) {
@@ -11030,9 +12528,14 @@
 
     if (els.flashcard) {
       els.flashcard.classList.add("is-flipped");
+      const note = wordNoteText(word.id);
       els.flashcard.setAttribute(
         "aria-label",
-        "ความหมายของ " + word.word + ": " + word.meaning
+        "ความหมายของ " +
+          word.word +
+          ": " +
+          word.meaning +
+          (note ? " บันทึกส่วนตัว: " + note : "")
       );
       els.flashcard.setAttribute("aria-disabled", "true");
     }
@@ -11632,6 +13135,8 @@
     "#open-favorites",
     "#open-lists",
     "#open-progress",
+    "#open-achievements",
+    "#achievements-back",
     "#lists-back",
     "#lists-create-button",
     ".list-card",
@@ -11646,7 +13151,6 @@
     "#list-picker-done",
     "#list-name-save",
     "#list-name-cancel",
-    "#daily-challenge-start",
     "#start-quiz",
     "#start-flash",
     "#start-match",
@@ -11725,14 +13229,8 @@
 
   function closeQuizSettings() {
     if (!els.quizSettings || !els.quizSettings.open) return;
-    if (settingsCloseTimer) window.clearTimeout(settingsCloseTimer);
-    els.quizSettings.classList.add("is-closing");
-    settingsCloseTimer = window.setTimeout(() => {
-      settingsCloseTimer = null;
-      if (!els.quizSettings) return;
-      els.quizSettings.open = false;
-      els.quizSettings.classList.remove("is-closing");
-    }, reducedMotion ? 0 : SETTINGS_CLOSE_MS);
+    els.quizSettings.close();
+    syncModalOpenClass();
   }
 
   function bindEvents() {
@@ -11850,6 +13348,48 @@
       });
     }
 
+    if (els.learnGrammarStages) {
+      els.learnGrammarStages.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-grammar-stage]");
+        if (!button || !els.learnGrammarStages.contains(button)) return;
+        const level = button.dataset.grammarStage;
+        if (!grammarStageUnlocked(level) || selectedGrammarStage === level) return;
+        Sound.click();
+        selectedGrammarStage = level;
+        grammarStageSelectionExplicit = true;
+        renderLearningGrammarStages();
+      });
+    }
+
+    if (els.learnGrammarGameModes) {
+      els.learnGrammarGameModes.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-learn-game-mode]");
+        if (!button || !els.learnGrammarGameModes.contains(button)) return;
+        const mode = button.dataset.learnGameMode;
+        if (!LEARNING_GAME_MODES[mode] || selectedLearningGameMode === mode) return;
+        Sound.click();
+        selectedLearningGameMode = mode;
+        renderLearningGameModes();
+        updateGrammarGameStart();
+      });
+    }
+
+    if (els.learnGrammarGameStart) {
+      els.learnGrammarGameStart.addEventListener("click", () => {
+        if (els.learnGrammarGameStart.disabled) return;
+        Sound.click();
+        startLearningGrammarGame();
+      });
+    }
+
+    if (els.learnQuestionErrorBack) {
+      els.learnQuestionErrorBack.addEventListener("click", () => {
+        if (!learnSession || !learnSession.invalid) return;
+        Sound.click();
+        goBackInLearning();
+      });
+    }
+
     if (els.learnLessonStart) {
       els.learnLessonStart.addEventListener("click", () => {
         if (learnRoute.view !== "lesson") return;
@@ -11885,6 +13425,8 @@
         const button = event.target.closest(".learn-option-button");
         if (!button || button.disabled || !els.learnOptions.contains(button)) return;
         if (!learnSession || learnSession.answered) return;
+        const entry = learnSession.entries[learnSession.index];
+        if (!entry || (entry.question.type !== "choice" && entry.question.type !== "translation")) return;
         const index = Number(button.dataset.learnChoice);
         if (!Number.isInteger(index)) return;
         const choice = learnSession.currentChoices[index];
@@ -11903,7 +13445,7 @@
         if (!learnSession || learnSession.answered) return;
         const entry = learnSession.entries[learnSession.index];
         if (!entry || (learnAnswerMode !== "typed" && entry.question.type !== "fill")) return;
-        if (entry.question.tokens || entry.question.matchPairs) return;
+        if (entry.question.type === "order" || entry.question.type === "match") return;
         submitLearningAnswer(els.learnAnswerInput.value);
       });
     }
@@ -11913,18 +13455,17 @@
         if (!learnSession || learnSession.answered) return;
         const entry = learnSession.entries[learnSession.index];
         if (!entry) return;
-        if (entry.question.tokens) {
-          if ((learnSession.orderTokens || []).length !== entry.question.tokens.length) {
-            return;
-          }
+        if (entry.question.type === "order") {
+          const tokens = Array.isArray(entry.question.tokens) ? entry.question.tokens : [];
+          if ((learnSession.orderTokens || []).length !== tokens.length) return;
           const answer = learnSession.orderTokens
-            .map((tokenIndex) => entry.question.tokens[tokenIndex].text)
+            .map((tokenIndex) => tokens[tokenIndex] ? tokens[tokenIndex].text : "")
             .join(" ");
           Sound.click();
           submitLearningAnswer(answer);
           return;
         }
-        if (entry.question.matchPairs) {
+        if (entry.question.type === "match") {
           if (!learningMatchComplete(entry.question, learnSession.matchAnswers || {})) return;
           Sound.click();
           submitLearningAnswer();
@@ -11949,6 +13490,8 @@
         const button = event.target.closest("[data-learn-order-add]");
         if (!button || !els.learnOrderPool.contains(button)) return;
         if (!learnSession || learnSession.answered) return;
+        const entry = learnSession.entries[learnSession.index];
+        if (!entry || entry.question.type !== "order" || !Array.isArray(entry.question.tokens)) return;
         const tokenIndex = Number(button.dataset.learnOrderAdd);
         if (!Number.isInteger(tokenIndex)) return;
         const pool = learnSession.orderPool || [];
@@ -11966,6 +13509,8 @@
         const button = event.target.closest("[data-learn-order-remove]");
         if (!button || !els.learnOrderBuilt.contains(button)) return;
         if (!learnSession || learnSession.answered) return;
+        const entry = learnSession.entries[learnSession.index];
+        if (!entry || entry.question.type !== "order" || !Array.isArray(entry.question.tokens)) return;
         const builtIndex = Number(button.dataset.learnOrderRemove);
         if (!Number.isInteger(builtIndex)) return;
         const tokens = learnSession.orderTokens || [];
@@ -11982,7 +13527,7 @@
       els.learnOrderReset.addEventListener("click", () => {
         if (!learnSession || learnSession.answered) return;
         const entry = learnSession.entries[learnSession.index];
-        if (!entry || !Array.isArray(entry.question.tokens)) return;
+        if (!entry || entry.question.type !== "order" || !Array.isArray(entry.question.tokens)) return;
         Sound.click();
         learnSession.orderTokens = [];
         learnSession.orderPool = shuffle(entry.question.tokens.map((token, index) => index));
@@ -11995,11 +13540,12 @@
         const select = event.target.closest("[data-learn-match]");
         if (!select || !els.learnMatchList.contains(select)) return;
         if (!learnSession || learnSession.answered) return;
+        const entry = learnSession.entries[learnSession.index];
+        if (!entry || entry.question.type !== "match" || !Array.isArray(entry.question.matchPairs)) return;
         const index = Number(select.dataset.learnMatch);
         if (!Number.isInteger(index)) return;
         learnSession.matchAnswers = learnSession.matchAnswers || {};
         learnSession.matchAnswers[index] = select.value;
-        const entry = learnSession.entries[learnSession.index];
         if (els.learnSubmit && entry) {
           els.learnSubmit.disabled = !learningMatchComplete(entry.question, learnSession.matchAnswers);
         }
@@ -12010,7 +13556,7 @@
       els.learnMatchReset.addEventListener("click", () => {
         if (!learnSession || learnSession.answered) return;
         const entry = learnSession.entries[learnSession.index];
-        if (!entry || !entry.question.matchPairs) return;
+        if (!entry || entry.question.type !== "match" || !Array.isArray(entry.question.matchPairs)) return;
         Sound.click();
         learnSession.matchAnswers = {};
         $$(".learn-match-select", els.learnMatchList).forEach((select) => {
@@ -12025,7 +13571,10 @@
       els.learnNext.addEventListener("click", () => {
         if (!learnSession || !learnSession.answered || learnSession.finished) return;
         Sound.click();
-        if (learnSession.index >= learnSession.entries.length - 1) {
+        if (
+          (learnSession.gameMode && learnSession.gameOver) ||
+          learnSession.index >= learnSession.entries.length - 1
+        ) {
           finishLearningSession();
           return;
         }
@@ -12054,6 +13603,20 @@
       });
     }
 
+    if (els.learnResultReviewErrors) {
+      els.learnResultReviewErrors.addEventListener("click", () => {
+        if (!learnSession || !learnSession.missed.length) return;
+        const previous = learnSession;
+        Sound.click();
+        startLearningSession(previous.moduleId, null, {
+          entries: previous.missed.slice(),
+          mode: previous.gameMode ? "game" : "review",
+          gameMode: previous.gameMode,
+          grammarStage: previous.grammarStage
+        });
+      });
+    }
+
     if (els.learnResultRepeat) {
       els.learnResultRepeat.addEventListener("click", () => {
         if (!learnLastSession) return;
@@ -12061,7 +13624,12 @@
         startLearningSession(
           learnLastSession.moduleId,
           learnLastSession.lessonId,
-          { entries: learnLastSession.entries.slice(), mode: learnLastSession.mode }
+          {
+            entries: learnLastSession.entries.slice(),
+            mode: learnLastSession.mode,
+            gameMode: learnLastSession.gameMode,
+            grammarStage: learnLastSession.grammarStage
+          }
         );
       });
     }
@@ -12092,21 +13660,39 @@
     }
 
     if (els.quizSettings && els.settingsSummary) {
-      els.settingsSummary.addEventListener("click", (event) => {
-        if (!els.quizSettings.open) {
-          if (settingsCloseTimer) {
-            window.clearTimeout(settingsCloseTimer);
-            settingsCloseTimer = null;
-          }
-          els.quizSettings.classList.remove("is-closing");
-          return;
+      els.settingsSummary.addEventListener("click", () => {
+        if (els.quizSettings.open) return;
+        if (typeof els.quizSettings.showModal !== "function") return;
+        Sound.click();
+        els.quizSettings.showModal();
+        els.settingsSummary.setAttribute("aria-expanded", "true");
+        document.body.classList.add("modal-open");
+      });
+
+      [$("#quiz-settings-close"), $("#quiz-settings-done")].forEach(
+        (button) => {
+          if (!button) return;
+          button.addEventListener("click", () => {
+            Sound.click();
+            closeQuizSettings();
+          });
         }
-        if (els.quizSettings.classList.contains("is-closing")) {
-          event.preventDefault();
-          return;
-        }
-        event.preventDefault();
-        closeQuizSettings();
+      );
+
+      els.quizSettings.addEventListener("click", (event) => {
+        if (event.target !== els.quizSettings) return;
+        const bounds = els.quizSettings.getBoundingClientRect();
+        const outside =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+        if (outside) closeQuizSettings();
+      });
+
+      els.quizSettings.addEventListener("close", () => {
+        els.settingsSummary.setAttribute("aria-expanded", "false");
+        syncModalOpenClass();
       });
     }
 
@@ -12131,6 +13717,71 @@
       els.openProgress.addEventListener("click", () => {
         Sound.click();
         openProgress();
+      });
+    }
+
+    if (els.openAchievements) {
+      els.openAchievements.addEventListener("click", () => {
+        Sound.click();
+        openAchievements();
+      });
+    }
+
+    if (els.achievementsBack) {
+      els.achievementsBack.addEventListener("click", () => {
+        Sound.click();
+        returnToProfileFromAchievements();
+      });
+    }
+
+    if (els.achievementGrid) {
+      els.achievementGrid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-achievement-share]");
+        if (!button || !els.achievementGrid.contains(button)) return;
+        const achievement = PROFILE_ACHIEVEMENTS.find(
+          (item) => item.id === button.dataset.achievementShare
+        );
+        if (
+          !achievement ||
+          !validDateKey(
+            state.achievementUnlockDates &&
+              state.achievementUnlockDates[achievement.id]
+          )
+        ) {
+          return;
+        }
+        Sound.click();
+        openAchievementShare(achievement.id);
+      });
+    }
+
+    if (els.achievementShareClose) {
+      els.achievementShareClose.addEventListener("click", () => {
+        Sound.click();
+        closeAchievementShare();
+      });
+    }
+
+    if (els.achievementShareSend) {
+      els.achievementShareSend.addEventListener("click", shareAchievementImage);
+    }
+
+    if (els.achievementShareDownload) {
+      els.achievementShareDownload.addEventListener(
+        "click",
+        downloadAchievementImage
+      );
+    }
+
+    if (els.achievementShareDialog) {
+      els.achievementShareDialog.addEventListener("close", () => {
+        releaseAchievementShareSession();
+        syncModalOpenClass();
+      });
+      els.achievementShareDialog.addEventListener("click", (event) => {
+        if (event.target === els.achievementShareDialog) {
+          closeAchievementShare();
+        }
       });
     }
 
@@ -12175,6 +13826,7 @@
         state.dailyGoal = nextGoal;
         saveState();
         syncDailyGoalUi();
+        renderGoal();
         Sound.click();
         showToast(
           "ตั้งเป้าหมายรายวันเป็น " + formatNumber(nextGoal) + " XP แล้ว"
@@ -12405,6 +14057,59 @@
         }
         event.preventDefault();
         openWordDetails(card.dataset.wordId);
+      });
+    }
+
+    if (els.wordDetailContent) {
+      els.wordDetailContent.addEventListener("click", (event) => {
+        const editButton = event.target.closest("[data-word-note-edit]");
+        const cancelButton = event.target.closest("[data-word-note-cancel]");
+        const removeButton = event.target.closest("[data-word-note-remove]");
+        const actionButton = editButton || cancelButton || removeButton;
+        if (!actionButton || !els.wordDetailContent.contains(actionButton)) return;
+
+        const word = currentWordDetailId
+          ? wordById.get(currentWordDetailId)
+          : null;
+        if (!word) return;
+        event.preventDefault();
+        Sound.click();
+
+        if (editButton) {
+          wordNoteEditorId = word.id;
+          renderWordDetail(word);
+          focusElementSoon($("[data-word-note-input]", els.wordDetailContent));
+          return;
+        }
+
+        wordNoteEditorId = null;
+        if (removeButton) {
+          saveWordNote(word.id, "");
+          renderWordDetail(word);
+          focusElementSoon($("[data-word-note-edit]", els.wordDetailContent));
+          showToast("ลบบันทึกส่วนตัวแล้ว");
+          return;
+        }
+
+        renderWordDetail(word);
+        focusElementSoon($("[data-word-note-edit]", els.wordDetailContent));
+      });
+      els.wordDetailContent.addEventListener("submit", (event) => {
+        const form = event.target.closest("[data-word-note-form]");
+        if (!form || !els.wordDetailContent.contains(form)) return;
+        event.preventDefault();
+
+        const word = currentWordDetailId
+          ? wordById.get(currentWordDetailId)
+          : null;
+        if (!word) return;
+        const input = $("[data-word-note-input]", form);
+        const savedNote = saveWordNote(word.id, input ? input.value : "");
+        wordNoteEditorId = null;
+        renderWordDetail(word);
+        focusElementSoon($("[data-word-note-edit]", els.wordDetailContent));
+        Sound.click();
+        showToast(savedNote ? "บันทึกส่วนตัวแล้ว" : "ลบบันทึกส่วนตัวแล้ว");
       });
     }
 
@@ -12739,6 +14444,7 @@
 
         activeCategory = categoryId;
         syncCategoryChips();
+        syncSettingsUi();
         Sound.click();
       });
     }
@@ -12788,6 +14494,22 @@
       });
     }
 
+    if (els.quizLengthOptions) {
+      els.quizLengthOptions.addEventListener("click", (event) => {
+        const button = event.target.closest(".quiz-length-option");
+        if (!button || !els.quizLengthOptions.contains(button)) return;
+
+        const length = Number(button.dataset.quizLength);
+        if (QUIZ_LENGTH_OPTIONS.indexOf(length) === -1) return;
+        if (length === getConfiguredQuizLength()) return;
+
+        state.quizLength = length;
+        saveState();
+        syncSettingsUi();
+        Sound.click();
+      });
+    }
+
     if (els.quizModeOptions) {
       els.quizModeOptions.addEventListener("click", (event) => {
         const button = event.target.closest(".quiz-mode-button");
@@ -12803,40 +14525,28 @@
       });
     }
 
-    if (els.dailyChallenge) {
-      els.dailyChallenge.addEventListener("click", (event) => {
-        const button = event.target.closest("#daily-challenge-start");
-        if (!button || !els.dailyChallenge.contains(button)) return;
+    const gameModeOptions = $("#games-mode-options");
+    if (gameModeOptions) {
+      gameModeOptions.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-game-mode]");
+        if (!button || !gameModeOptions.contains(button)) return;
+        const mode = button.dataset.gameMode;
+        if (["quiz", "flash", "match", "sentence"].indexOf(mode) === -1) {
+          return;
+        }
+        if (selectedGameMode === mode) return;
+
+        selectedGameMode = mode;
+        syncSettingsUi();
         Sound.click();
-        openDailyChallengeConfirm(button);
       });
     }
 
-    if (els.startQuiz) {
-      els.startQuiz.addEventListener("click", (event) => {
+    const gamesStartButton = $("#games-start-button");
+    if (gamesStartButton) {
+      gamesStartButton.addEventListener("click", (event) => {
         Sound.click();
-        openHomeModeConfirm("quiz", event.currentTarget);
-      });
-    }
-
-    if (els.startFlash) {
-      els.startFlash.addEventListener("click", (event) => {
-        Sound.click();
-        openHomeModeConfirm("flash", event.currentTarget);
-      });
-    }
-
-    if (els.startMatch) {
-      els.startMatch.addEventListener("click", (event) => {
-        Sound.click();
-        openHomeModeConfirm("match", event.currentTarget);
-      });
-    }
-
-    if (els.startSentence) {
-      els.startSentence.addEventListener("click", (event) => {
-        Sound.click();
-        openHomeModeConfirm("sentence", event.currentTarget);
+        openHomeModeConfirm(selectedGameMode, event.currentTarget);
       });
     }
 
@@ -12892,7 +14602,13 @@
     if (els.quizTypedForm) {
       els.quizTypedForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        if (!quiz.active || quiz.answered || quiz.mode !== "typed") return;
+        if (
+          !quiz.active ||
+          quiz.answered ||
+          (quiz.mode !== "typed" && quiz.mode !== "dictation")
+        ) {
+          return;
+        }
 
         const answer = els.quizAnswerInput ? els.quizAnswerInput.value : "";
         if (!String(answer).trim()) {
@@ -12925,27 +14641,92 @@
 
     if (els.quizHintButton) {
       els.quizHintButton.addEventListener("click", () => {
-        if (!quiz.active || quiz.answered || quiz.mode !== "typed") return;
+        if (
+          !quiz.active ||
+          quiz.answered ||
+          (quiz.mode !== "typed" && quiz.mode !== "dictation")
+        ) {
+          return;
+        }
         const question = quiz.deck[quiz.index];
         if (!question || !question.word) return;
 
-        const answer = String(question.word.word || "").trim();
-        const characters = Array.from(answer);
-        const firstLetter = characters[0] || "";
-        const answerLength = characters.filter(
-          (character) => character.trim() !== ""
-        ).length;
+        const characters = Array.from(String(question.word.word || "").trim());
+        const isLetter = (character) =>
+          character.toLowerCase() !== character.toUpperCase();
+        const letterPositions = characters.reduce((positions, character, index) => {
+          if (isLetter(character)) {
+            positions.push({ index: index, ordinal: positions.length });
+          }
+          return positions;
+        }, []);
+
+        if (!quiz.hintShown) {
+          quiz.hintShown = true;
+          const hintPattern = characters
+            .map((character) => (isLetter(character) ? "＿" : character))
+            .join("");
+          if (els.quizHintText) {
+            els.quizHintText.textContent =
+              "คำใบ้: " +
+              hintPattern +
+              " • " +
+              String(letterPositions.length) +
+              " ตัวอักษร • กดอีกครั้งเพื่อเปิดทีละตัว (ไม่มีผลต่อคะแนน)";
+            els.quizHintText.hidden = false;
+          }
+          const hintButtonLabel = els.quizHintButton.querySelector("span");
+          if (hintButtonLabel) {
+            hintButtonLabel.textContent = "เปิดตัวอักษร 1 ตัว";
+          }
+          els.quizHintButton.setAttribute("aria-expanded", "true");
+          Sound.click();
+          return;
+        }
+
+        const hiddenPositions = letterPositions.filter(
+          (position) => !quiz.hintRevealed.includes(position.index)
+        );
+        if (!hiddenPositions.length) {
+          els.quizHintButton.disabled = true;
+          return;
+        }
+
+        const chosenPosition =
+          hiddenPositions[Math.floor(Math.random() * hiddenPositions.length)];
+        quiz.hintRevealed.push(chosenPosition.index);
+        const revealedPositions = new Set(quiz.hintRevealed);
+        const hintPattern = characters
+          .map((character, index) =>
+            isLetter(character)
+              ? revealedPositions.has(index)
+                ? character
+                : "＿"
+              : character
+          )
+          .join("");
+        const remaining = hiddenPositions.length - 1;
         if (els.quizHintText) {
           els.quizHintText.textContent =
-            "ขึ้นต้นด้วย “" +
-            firstLetter +
-            "” • " +
-            answerLength +
-            " ตัวอักษร (ไม่มีผลต่อคะแนน)";
+            "คำใบ้: " +
+            hintPattern +
+            " • เปิดตัวอักษรตำแหน่ง " +
+            String(chosenPosition.ordinal + 1) +
+            " จาก " +
+            String(letterPositions.length) +
+            (remaining > 0
+              ? " • เหลืออีก " + String(remaining) + " ตัว"
+              : " • เปิดครบแล้ว") +
+            " (ไม่มีผลต่อคะแนน)";
           els.quizHintText.hidden = false;
         }
+        const hintButtonLabel = els.quizHintButton.querySelector("span");
+        if (hintButtonLabel) {
+          hintButtonLabel.textContent =
+            remaining > 0 ? "เปิดตัวอักษร 1 ตัว" : "เปิดครบแล้ว";
+        }
         els.quizHintButton.setAttribute("aria-expanded", "true");
-        els.quizHintButton.disabled = true;
+        els.quizHintButton.disabled = remaining === 0;
         Sound.click();
       });
     }
@@ -13074,6 +14855,7 @@
         const difficulty = state.difficulty;
         const quizMode = state.quizMode;
         const quizRunMode = state.quizRunMode;
+        const quizLength = getConfiguredQuizLength();
         state = defaultState();
         state.soundOn = soundOn;
         state.dailyGoal = dailyGoal;
@@ -13083,6 +14865,7 @@
         state.difficulty = difficulty;
         state.quizMode = quizMode;
         state.quizRunMode = quizRunMode;
+        state.quizLength = quizLength;
         state.todayDate = todayKey();
         saveState();
         closeResetModal(true);
@@ -13167,6 +14950,8 @@
   }
 
   function init() {
+    if (window.__WORD_POP_LEGACY_INITIALIZED__) return;
+
     initCategoryChips();
     initSettingsControls();
     bindEvents();
@@ -13176,8 +14961,10 @@
         String(RING_CIRCUMFERENCE);
     }
 
-    loadVocabularyBank();
     initHistoryRouting();
+    window.__WORD_POP_LEGACY_INITIALIZED__ = true;
+    window.__WORD_POP_LEGACY_BOOTSTRAPPING__ = false;
+    window.dispatchEvent(new CustomEvent("wordpop:legacy-ready"));
   }
 
   if (document.readyState === "loading") {
