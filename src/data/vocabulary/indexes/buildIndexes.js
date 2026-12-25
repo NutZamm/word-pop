@@ -60,6 +60,11 @@ export function writeSearchIndexes(databaseRoot, wordIndexEntries) {
   return files;
 }
 
+export function wordIdBucket(wordId) {
+  const body = String(wordId || "").replace(/^word_/, "");
+  return letterBucket(body.toLocaleLowerCase("en"));
+}
+
 export function buildFamilyIndex(families) {
   const byWordId = {};
   families.forEach((family) => {
@@ -78,6 +83,34 @@ export function buildFamilyIndex(families) {
     familyCount: families.length,
     wordToFamilies: byWordId
   };
+}
+
+export function writeWordToFamilyIndexes(databaseRoot, wordToFamilies) {
+  const byLetter = new Map();
+  Object.keys(wordToFamilies)
+    .sort(stableCompare)
+    .forEach((wordId) => {
+      const bucket = wordIdBucket(wordId);
+      if (!byLetter.has(bucket)) byLetter.set(bucket, {});
+      byLetter.get(bucket)[wordId] = wordToFamilies[wordId];
+    });
+
+  const files = [];
+  const buckets = {};
+  Array.from(byLetter.keys())
+    .sort(stableCompare)
+    .forEach((bucket) => {
+      const records = byLetter.get(bucket);
+      const relativePath = path.posix.join("indexes", "word-families", bucket + ".json");
+      writeJson(path.join(databaseRoot, relativePath), {
+        bucket,
+        count: Object.keys(records).length,
+        wordToFamilies: records
+      });
+      files.push(relativePath);
+      buckets[bucket] = relativePath;
+    });
+  return { files, buckets };
 }
 
 export function buildCefrIndex() {

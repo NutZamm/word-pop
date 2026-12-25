@@ -45,6 +45,8 @@ Word families are stored separately under `public/data/vocabulary/families/` and
 
 The manifest describes chunked JSON, alphabetical buckets, search indexes, family indexes, and pagination. Clients should load `manifest.json` first, then only the chunks they need.
 
+Family lookup locations stay in `indexes/families.json`. The larger word-to-family map is split into letter buckets under `indexes/word-families/` so each published JSON file stays under GitHub's 100 MB file limit.
+
 ## Quality
 
 Records are classified as `verified`, `unverified`, `needs_review`, or `excluded`. Problematic records are retained and listed in `review/needs-review.json` and `review/excluded.json`.

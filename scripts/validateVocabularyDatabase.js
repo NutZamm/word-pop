@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { QUALITY_STATUSES } from "../src/data/vocabulary/types/vocabulary.js";
+import { wordIdBucket } from "../src/data/vocabulary/indexes/buildIndexes.js";
 import { PUBLISHABLE_SOURCE_IDS, QUARANTINED_SOURCE_IDS } from "./lib/vocab/licensing.js";
 import { publicDatabaseRoot } from "./lib/vocab/paths.js";
 import { hashProtectedSources } from "./lib/vocab/readSources.js";
@@ -62,6 +63,31 @@ export function validateVocabularyDatabase(projectRoot) {
   const manifest = readJson(path.join(databaseRoot, "manifest.json"));
   const index = readJson(path.join(databaseRoot, "vocabulary-index.json"));
   const familyIndex = readJson(path.join(databaseRoot, "indexes/families.json"));
+  const wordToFamilies = {};
+  const wordFamilyBuckets = familyIndex.wordToFamilies && typeof familyIndex.wordToFamilies === "object"
+    ? familyIndex.wordToFamilies
+    : {};
+  Object.entries(wordFamilyBuckets).forEach(([bucket, relative]) => {
+    if (typeof relative !== "string" || !existsSync(path.join(databaseRoot, relative))) {
+      errors.push("Missing word-to-family index for bucket " + bucket);
+      return;
+    }
+    const bucketIndex = readJson(path.join(databaseRoot, relative));
+    if (!isPlainObject(bucketIndex.wordToFamilies)) {
+      errors.push("Word-to-family bucket has no map: " + relative);
+      return;
+    }
+    Object.entries(bucketIndex.wordToFamilies).forEach(([wordId, familyIds]) => {
+      if (wordIdBucket(wordId) !== bucket) {
+        errors.push(wordId + " is stored in the wrong word-to-family bucket");
+      }
+      if (!Array.isArray(familyIds)) {
+        errors.push(wordId + " has an invalid family id list");
+        return;
+      }
+      wordToFamilies[wordId] = familyIds;
+    });
+  });
   const cefrIndex = readJson(path.join(databaseRoot, "levels/cefr.json"));
   const sources = readJson(path.join(databaseRoot, "sources.json"));
   const statistics = readJson(path.join(databaseRoot, "statistics.json"));
@@ -194,6 +220,18 @@ export function validateVocabularyDatabase(projectRoot) {
       if (family.inflections.length || family.derivatives.length) {
         warnings.push(family.id + " has inflection/derivative labels; confirm they were sourced");
       }
+      if (!familyIndex.familyLocations || familyIndex.familyLocations[family.id] !== chunkInfo.path) {
+        errors.push(family.id + " is missing from familyLocations");
+      }
+    });
+  });
+
+  Object.entries(wordToFamilies).forEach(([wordId, familyIds]) => {
+    if (!wordsById.has(wordId)) errors.push("Word-to-family index references missing word " + wordId);
+    familyIds.forEach((familyId) => {
+      if (!familiesById.has(familyId)) {
+        errors.push(wordId + " references missing family " + familyId);
+      }
     });
   });
 
@@ -233,8 +271,13 @@ export function validateVocabularyDatabase(projectRoot) {
 
   const jsonFiles = walkJson(databaseRoot);
   let databaseBytes = 0;
+  const maxGithubFileBytes = 100 * 1024 * 1024;
   jsonFiles.forEach((relative) => {
-    databaseBytes += statSync(path.join(databaseRoot, relative)).size;
+    const bytes = statSync(path.join(databaseRoot, relative)).size;
+    databaseBytes += bytes;
+    if (bytes > maxGithubFileBytes) {
+      errors.push(relative + " exceeds GitHub's 100 MB file limit");
+    }
   });
 
   const sourceHashes = hashProtectedSources(projectRoot);

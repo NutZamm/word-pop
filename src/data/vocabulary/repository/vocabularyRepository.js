@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { letterBucket } from "../../../../scripts/lib/vocab/normalize.js";
+import { wordIdBucket } from "../indexes/buildIndexes.js";
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
@@ -65,6 +66,13 @@ export function createVocabularyRepository(databaseRoot) {
       if (!location) return null;
       const chunk = loadChunk(location);
       return chunk.families.find((family) => family.id === familyId) || null;
+    },
+    getFamiliesForWord(wordId) {
+      const familyIndex = loadChunk("indexes/families.json");
+      const bucketPath = familyIndex.wordToFamilies[wordIdBucket(wordId)];
+      if (!bucketPath) return [];
+      const bucket = loadChunk(bucketPath);
+      return bucket.wordToFamilies[wordId] || [];
     }
   };
 }

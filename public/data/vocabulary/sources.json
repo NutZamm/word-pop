@@ -1,0 +1,72 @@
+{
+  "notes": [
+    "Public records use Linguabase CC0 fields and Word Pop original starter overlays only.",
+    "CEFR-J, Octanove, Gamezxz snapshot, and TGAT1 are excluded from public word records.",
+    "Linguabase scores are model estimates. Family links are heuristic."
+  ],
+  "publishable": [
+    {
+      "id": "linguabase-vocabulary-core",
+      "license": "CC0-1.0",
+      "name": "Linguabase core vocabulary",
+      "publishable": true,
+      "role": "primary_headwords"
+    },
+    {
+      "id": "linguabase-scores-labels-core",
+      "license": "CC0-1.0",
+      "name": "Linguabase core scores and labels",
+      "publishable": true,
+      "role": "model_estimates"
+    },
+    {
+      "id": "linguabase-word-families-core",
+      "license": "CC0-1.0",
+      "name": "Linguabase core word families",
+      "publishable": true,
+      "role": "heuristic_relationships"
+    },
+    {
+      "id": "wordpop-original",
+      "license": "Word Pop original",
+      "name": "Word Pop original starter learning content",
+      "publishable": true,
+      "role": "starter_overlay"
+    }
+  ],
+  "quarantined": [
+    {
+      "id": "cefr-j-vocabulary-profile-1.5",
+      "license": "Tono Laboratory / TUFS; citation required; redistribution not cleared",
+      "name": "CEFR-J Vocabulary Profile 1.5",
+      "publishable": false,
+      "role": "quarantine"
+    },
+    {
+      "id": "octanove-vocabulary-profile-c1c2-1.0",
+      "license": "CC-BY-SA-4.0",
+      "name": "Octanove Vocabulary Profile C1/C2 1.0",
+      "obligations": [
+        "Attribution required",
+        "Share-Alike: adapted database would need to be CC BY-SA 4.0",
+        "Indicate modifications"
+      ],
+      "publishable": false,
+      "role": "quarantine"
+    },
+    {
+      "id": "gamezxz-derived-snapshot",
+      "license": "unresolved",
+      "name": "Gamezxz-derived vocabulary snapshot",
+      "publishable": false,
+      "role": "quarantine"
+    },
+    {
+      "id": "tgat1",
+      "license": "no verified reusable source",
+      "name": "TGAT1 classifications",
+      "publishable": false,
+      "role": "intentionally_empty"
+    }
+  ]
+}

@@ -1,0 +1,724 @@
+{
+  "auditVersion": 1,
+  "crossSourceComparison": {
+    "duplicateOccurrencesAgainstUnion": 24935,
+    "includedSourceSets": [
+      "currentStarterDeck",
+      "backupSnapshot",
+      "linguabaseVocabulary",
+      "cefrj",
+      "octanove"
+    ],
+    "mergePerformed": false,
+    "pairwiseNormalizedOverlaps": {
+      "backupSnapshot vs cefrj": 4755,
+      "backupSnapshot vs linguabaseVocabulary": 10403,
+      "backupSnapshot vs octanove": 492,
+      "cefrj vs octanove": 165,
+      "currentStarterDeck vs backupSnapshot": 58,
+      "currentStarterDeck vs cefrj": 55,
+      "currentStarterDeck vs linguabaseVocabulary": 60,
+      "currentStarterDeck vs octanove": 1,
+      "linguabaseVocabulary vs cefrj": 6693,
+      "linguabaseVocabulary vs octanove": 1882
+    },
+    "rawWordRecords": 420665,
+    "unavailableSourceSets": [],
+    "uniqueCanonicalFormsAcrossSources": 395730
+  },
+  "dataIntegrity": {
+    "afterMergeCounts": null,
+    "currentLearningIdsMissingFromStarterDeck": 17,
+    "currentLearningMetadataRows": 51,
+    "currentStarterDeckUniqueWords": 60,
+    "mergePerformed": false,
+    "normalizedSnapshotUniqueWords": 10674,
+    "vocabularyCoreUniqueWords": 395221,
+    "wordFamilyReferenceCheck": {
+      "membersMissingFromVocabulary": 0,
+      "relationshipEntries": 4130696,
+      "rootsMissingFromVocabulary": 0,
+      "rowsWithDuplicateRelatives": 1259,
+      "rowsWithEmptyRelatives": 0,
+      "rowsWithSelfReferences": 1334,
+      "starterDeckFamiliesPassingSafeJoin": 59,
+      "uniqueRoots": 353432
+    }
+  },
+  "deterministic": true,
+  "duplicatePolicy": {
+    "meanings": "Keep homonyms and distinct senses separate; never merge solely by surface spelling.",
+    "morphology": "Keep inflections as separate surface forms and link only through explicit, attributed family relationships.",
+    "normalization": "NFKC; trim; collapse whitespace; lowercase English; preserve punctuation and diacritics.",
+    "stableIdRecommendation": "Use a canonical lemma ID with sense IDs beneath it; retain legacy word IDs in an alias map for saved progress."
+  },
+  "eligibleInitialSources": [
+    "Current Word Pop starter deck",
+    "Linguabase core fields under CC0"
+  ],
+  "excludedUntilClearedOrReviewed": [
+    "migration-backup/vocabulary-source.json (Gamezxz-derived snapshot rights unresolved)",
+    "data_sources/cefr-j/cefrj-vocabulary-profile-1.5.csv (redistribution terms unclear)",
+    "data_sources/cefr-j/octanove-vocabulary-profile-c1c2-1.0.csv (CC BY-SA obligations need explicit handling)",
+    "TGAT1 classifications (no verified reusable source in project)"
+  ],
+  "generatedAt": null,
+  "scope": "Read-only source audit; no source data was edited or merged.",
+  "sourceFingerprint": "99f33bddfa2abb0ae65729794ccce79aad739c181ff0e5198597988cd98fc9e5",
+  "sources": {
+    "backupWordPop": {
+      "learningContent": {
+        "columns": [
+          "id",
+          "thaiPronunciation",
+          "pos"
+        ],
+        "learningIdsMissingFromWords": 17,
+        "metadata": {
+          "availableInBuildContext": true,
+          "bytes": 75490,
+          "compression": "none",
+          "encoding": "utf-8",
+          "path": "migration-backup/learning-content.js"
+        },
+        "modules": 9,
+        "vocabularyMetadataRows": 51,
+        "wordSummary": {
+          "duplicateGroups": 0,
+          "duplicateRows": 0,
+          "duplicateSamples": [],
+          "exactDuplicateGroups": 0,
+          "exactDuplicateRows": 0,
+          "missingWordRecords": 0,
+          "multiPosGroups": 0,
+          "normalizationCollisionGroups": 0,
+          "rows": 51,
+          "uniqueCanonicalWords": 51
+        }
+      },
+      "licenseStatus": "Historical backup; retain unchanged.",
+      "words": {
+        "categoryCounts": {
+          "basics": 10,
+          "emotions": 10,
+          "food": 10,
+          "nature": 10,
+          "travel": 10,
+          "work": 10
+        },
+        "columns": [
+          "id",
+          "word",
+          "meaning",
+          "example",
+          "exampleTh",
+          "category",
+          "level",
+          "phonetic"
+        ],
+        "fieldCompleteness": {
+          "category": {
+            "missing": 0,
+            "present": 60
+          },
+          "cefr": {
+            "missing": 0,
+            "present": 60
+          },
+          "englishExample": {
+            "missing": 0,
+            "present": 60
+          },
+          "id": {
+            "missing": 0,
+            "present": 60
+          },
+          "ipa": {
+            "missing": 0,
+            "present": 60
+          },
+          "thaiExample": {
+            "missing": 0,
+            "present": 60
+          },
+          "thaiMeaning": {
+            "missing": 0,
+            "present": 60
+          },
+          "word": {
+            "missing": 0,
+            "present": 60
+          }
+        },
+        "metadata": {
+          "availableInBuildContext": true,
+          "bytes": 21526,
+          "compression": "none",
+          "encoding": "utf-8",
+          "path": "migration-backup/words.js"
+        },
+        "rows": 60,
+        "wordSummary": {
+          "duplicateGroups": 0,
+          "duplicateRows": 0,
+          "duplicateSamples": [],
+          "exactDuplicateGroups": 0,
+          "exactDuplicateRows": 0,
+          "missingWordRecords": 0,
+          "multiPosGroups": 0,
+          "normalizationCollisionGroups": 0,
+          "rows": 60,
+          "uniqueCanonicalWords": 60
+        }
+      }
+    },
+    "cefrj": {
+      "columns": [
+        "headword",
+        "pos",
+        "CEFR",
+        "CoreInventory 1",
+        "CoreInventory 2",
+        "Threshold"
+      ],
+      "fieldCompleteness": {
+        "cefr": {
+          "missing": 0,
+          "present": 7799
+        },
+        "coreInventory1": {
+          "missing": 6101,
+          "present": 1698
+        },
+        "coreInventory2": {
+          "missing": 7692,
+          "present": 107
+        },
+        "headword": {
+          "missing": 0,
+          "present": 7799
+        },
+        "partOfSpeech": {
+          "missing": 0,
+          "present": 7799
+        },
+        "threshold": {
+          "missing": 6059,
+          "present": 1740
+        }
+      },
+      "format": "CSV",
+      "levelCounts": {
+        "A1": 1164,
+        "A2": 1411,
+        "B1": 2446,
+        "B2": 2778
+      },
+      "licenseStatus": "needs_review_before_redistribution",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 233214,
+        "compression": "none",
+        "encoding": "utf-8",
+        "path": "data_sources/cefr-j/cefrj-vocabulary-profile-1.5.csv"
+      },
+      "note": "The checked terms do not clearly grant redistribution rights.",
+      "partOfSpeechCounts": {
+        "adjective": 1494,
+        "adverb": 552,
+        "be-verb": 10,
+        "conjunction": 37,
+        "determiner": 46,
+        "do-verb": 5,
+        "have-verb": 3,
+        "infinitive-to": 1,
+        "interjection": 9,
+        "modal auxiliary": 13,
+        "noun": 4091,
+        "number": 30,
+        "preposition": 76,
+        "pronoun": 83,
+        "verb": 1349
+      },
+      "rows": 7799,
+      "wordSummary": {
+        "duplicateGroups": 850,
+        "duplicateRows": 936,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 847,
+        "exactDuplicateRows": 932,
+        "missingWordRecords": 0,
+        "multiPosGroups": 850,
+        "normalizationCollisionGroups": 4,
+        "rows": 7799,
+        "uniqueCanonicalWords": 6863
+      }
+    },
+    "currentWordPop": {
+      "learningContent": {
+        "columns": [
+          "id",
+          "thaiPronunciation",
+          "pos"
+        ],
+        "learningIdsMissingFromWords": 17,
+        "metadata": {
+          "availableInBuildContext": true,
+          "bytes": 107517,
+          "compression": "none",
+          "encoding": "utf-8",
+          "path": "public/legacy/learning-content.js"
+        },
+        "modules": 9,
+        "vocabularyMetadataRows": 51,
+        "wordSummary": {
+          "duplicateGroups": 0,
+          "duplicateRows": 0,
+          "duplicateSamples": [],
+          "exactDuplicateGroups": 0,
+          "exactDuplicateRows": 0,
+          "missingWordRecords": 0,
+          "multiPosGroups": 0,
+          "normalizationCollisionGroups": 0,
+          "rows": 51,
+          "uniqueCanonicalWords": 51
+        }
+      },
+      "licenseStatus": "Word Pop runtime source; source/field provenance should be retained per field.",
+      "words": {
+        "categoryCounts": {
+          "basics": 10,
+          "emotions": 10,
+          "food": 10,
+          "nature": 10,
+          "travel": 10,
+          "work": 10
+        },
+        "columns": [
+          "id",
+          "word",
+          "meaning",
+          "example",
+          "exampleTh",
+          "category",
+          "level",
+          "phonetic"
+        ],
+        "fieldCompleteness": {
+          "category": {
+            "missing": 0,
+            "present": 60
+          },
+          "cefr": {
+            "missing": 0,
+            "present": 60
+          },
+          "englishExample": {
+            "missing": 0,
+            "present": 60
+          },
+          "id": {
+            "missing": 0,
+            "present": 60
+          },
+          "ipa": {
+            "missing": 0,
+            "present": 60
+          },
+          "thaiExample": {
+            "missing": 0,
+            "present": 60
+          },
+          "thaiMeaning": {
+            "missing": 0,
+            "present": 60
+          },
+          "word": {
+            "missing": 0,
+            "present": 60
+          }
+        },
+        "metadata": {
+          "availableInBuildContext": true,
+          "bytes": 21526,
+          "compression": "none",
+          "encoding": "utf-8",
+          "path": "public/legacy/words.js"
+        },
+        "rows": 60,
+        "wordSummary": {
+          "duplicateGroups": 0,
+          "duplicateRows": 0,
+          "duplicateSamples": [],
+          "exactDuplicateGroups": 0,
+          "exactDuplicateRows": 0,
+          "missingWordRecords": 0,
+          "multiPosGroups": 0,
+          "normalizationCollisionGroups": 0,
+          "rows": 60,
+          "uniqueCanonicalWords": 60
+        }
+      }
+    },
+    "legacySnapshot": {
+      "columns": [
+        "id",
+        "word",
+        "pos",
+        "definition",
+        "hint",
+        "level",
+        "cats",
+        "examples",
+        "translations",
+        "ipa",
+        "synonyms"
+      ],
+      "fieldCompleteness": {
+        "categories": {
+          "missing": 0,
+          "present": 10674
+        },
+        "cefr": {
+          "missing": 0,
+          "present": 10674
+        },
+        "definition": {
+          "missing": 0,
+          "present": 10674
+        },
+        "englishExample": {
+          "missing": 0,
+          "present": 10674
+        },
+        "ipa": {
+          "missing": 0,
+          "present": 10674
+        },
+        "partOfSpeech": {
+          "missing": 0,
+          "present": 10674
+        },
+        "synonyms": {
+          "missing": 2905,
+          "present": 7769
+        },
+        "thaiExample": {
+          "missing": 0,
+          "present": 10674
+        },
+        "thaiMeaning": {
+          "missing": 0,
+          "present": 10674
+        },
+        "word": {
+          "missing": 0,
+          "present": 10674
+        }
+      },
+      "format": "JSON array",
+      "levelCounts": {
+        "A1": 1071,
+        "A2": 2005,
+        "B1": 2875,
+        "B2": 2253,
+        "C1": 2223,
+        "C2": 247
+      },
+      "licenseStatus": "not_cleared_for_redistribution",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 12637429,
+        "compression": "none",
+        "encoding": "utf-8",
+        "path": "migration-backup/vocabulary-source.json"
+      },
+      "note": "Retain unchanged in migration-backup; do not merge or publish its vocabulary until rights are cleared.",
+      "partOfSpeechCounts": {
+        "adj": 443,
+        "adj.": 827,
+        "adj./n.": 2,
+        "adjective": 269,
+        "adv": 123,
+        "adv.": 126,
+        "adv./adj.": 3,
+        "adverb": 49,
+        "conj": 9,
+        "conj.": 6,
+        "definite article": 1,
+        "det": 3,
+        "det.": 22,
+        "exclam.": 6,
+        "int.": 4,
+        "modal v.": 9,
+        "n": 768,
+        "n.": 5588,
+        "n./v.": 12,
+        "noun": 998,
+        "num.": 21,
+        "number": 11,
+        "phr.": 36,
+        "prefix": 1,
+        "prep": 13,
+        "prep.": 34,
+        "prep./conj./adv.": 2,
+        "preposition": 1,
+        "pron": 6,
+        "pron.": 33,
+        "v": 327,
+        "v.": 751,
+        "v./adj.": 6,
+        "v./n.": 16,
+        "verb": 148
+      },
+      "rows": 10674,
+      "wordSummary": {
+        "duplicateGroups": 0,
+        "duplicateRows": 0,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 0,
+        "exactDuplicateRows": 0,
+        "missingWordRecords": 0,
+        "multiPosGroups": 0,
+        "normalizationCollisionGroups": 0,
+        "rows": 10674,
+        "uniqueCanonicalWords": 10674
+      }
+    },
+    "linguabaseFamilies": {
+      "columns": [
+        "word",
+        "relatives"
+      ],
+      "familyIntegrity": {
+        "membersMissingFromVocabulary": 0,
+        "relationshipEntries": 4130696,
+        "rootsMissingFromVocabulary": 0,
+        "rowsWithDuplicateRelatives": 1259,
+        "rowsWithEmptyRelatives": 0,
+        "rowsWithSelfReferences": 1334,
+        "starterDeckFamiliesPassingSafeJoin": 59,
+        "uniqueRoots": 353432
+      },
+      "fieldCompleteness": {},
+      "format": "TSV",
+      "levelCounts": {},
+      "licenseStatus": "CC0-1.0",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 8205440,
+        "compression": "gzip",
+        "encoding": "utf-8",
+        "path": "data_sources/linguabase/word_families.core.tsv.gzip"
+      },
+      "note": "Relationships are heuristic judgments, not definitive etymology.",
+      "partOfSpeechCounts": {},
+      "rows": 357949,
+      "sourceSet": "Linguabase core word_families",
+      "wordSummary": {
+        "duplicateGroups": 4451,
+        "duplicateRows": 4517,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 0,
+        "exactDuplicateRows": 0,
+        "missingWordRecords": 0,
+        "multiPosGroups": 0,
+        "normalizationCollisionGroups": 4451,
+        "rows": 357949,
+        "uniqueCanonicalWords": 353432
+      }
+    },
+    "linguabaseScores": {
+      "columns": [
+        "word",
+        "iconability",
+        "game_suitability",
+        "morph_type",
+        "kid_appropriate",
+        "kid_familiar",
+        "cultural_scope",
+        "americana",
+        "time_stability",
+        "sensitivity",
+        "concreteness",
+        "register",
+        "domain_specificity",
+        "emotional_valence",
+        "geographic_english",
+        "pop_culture",
+        "religiosity",
+        "content_rating"
+      ],
+      "fieldCompleteness": {
+        "contentRating": {
+          "missing": 3,
+          "present": 399981
+        },
+        "kidAppropriate": {
+          "missing": 36491,
+          "present": 363493
+        },
+        "sensitivity": {
+          "missing": 36491,
+          "present": 363493
+        },
+        "word": {
+          "missing": 0,
+          "present": 399984
+        }
+      },
+      "format": "TSV",
+      "levelCounts": {},
+      "licenseStatus": "CC0-1.0",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 3800968,
+        "compression": "gzip",
+        "encoding": "utf-8",
+        "path": "data_sources/linguabase/scores_labels.core.tsv.gzip"
+      },
+      "note": "Scores are model estimates; retain their source and audience-filter provenance.",
+      "partOfSpeechCounts": {},
+      "rows": 399984,
+      "sourceSet": "Linguabase core scores_labels",
+      "wordSummary": {
+        "duplicateGroups": 4704,
+        "duplicateRows": 4775,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 0,
+        "exactDuplicateRows": 0,
+        "missingWordRecords": 0,
+        "multiPosGroups": 0,
+        "normalizationCollisionGroups": 4704,
+        "rows": 399984,
+        "uniqueCanonicalWords": 395209
+      }
+    },
+    "linguabaseVocabulary": {
+      "columns": [
+        "word",
+        "familiarity_score",
+        "familiarity_rank",
+        "in_core",
+        "core_rank",
+        "is_mwe",
+        "n_chars",
+        "n_words"
+      ],
+      "fieldCompleteness": {
+        "coreRank": {
+          "missing": 0,
+          "present": 399996
+        },
+        "familiarityRank": {
+          "missing": 14,
+          "present": 399982
+        },
+        "familiarityScore": {
+          "missing": 14,
+          "present": 399982
+        },
+        "inCore": {
+          "missing": 0,
+          "present": 399996
+        },
+        "multiWordExpression": {
+          "missing": 0,
+          "present": 399996
+        },
+        "word": {
+          "missing": 0,
+          "present": 399996
+        }
+      },
+      "format": "TSV",
+      "levelCounts": {},
+      "licenseStatus": "CC0-1.0",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 7021065,
+        "compression": "gzip",
+        "encoding": "utf-8",
+        "path": "data_sources/linguabase/vocabulary.core.tsv.gzip"
+      },
+      "note": "English headwords and vocabulary metadata; does not supply Thai meanings, IPA, examples, or CEFR levels.",
+      "partOfSpeechCounts": {},
+      "rows": 399996,
+      "sourceSet": "Linguabase core vocabulary",
+      "wordSummary": {
+        "duplicateGroups": 4704,
+        "duplicateRows": 4775,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 0,
+        "exactDuplicateRows": 0,
+        "missingWordRecords": 0,
+        "multiPosGroups": 0,
+        "normalizationCollisionGroups": 4704,
+        "rows": 399996,
+        "uniqueCanonicalWords": 395221
+      }
+    },
+    "octanove": {
+      "columns": [
+        "headword",
+        "pos",
+        "CEFR",
+        "notes"
+      ],
+      "fieldCompleteness": {
+        "cefr": {
+          "missing": 0,
+          "present": 2136
+        },
+        "headword": {
+          "missing": 0,
+          "present": 2136
+        },
+        "notes": {
+          "missing": 2091,
+          "present": 45
+        },
+        "partOfSpeech": {
+          "missing": 1,
+          "present": 2135
+        }
+      },
+      "format": "CSV",
+      "levelCounts": {
+        "C1": 1111,
+        "C2": 1025
+      },
+      "licenseStatus": "CC-BY-SA-4.0_attribution_and_sharealike_review_required",
+      "metadata": {
+        "availableInBuildContext": true,
+        "bytes": 46462,
+        "compression": "none",
+        "encoding": "utf-8",
+        "path": "data_sources/cefr-j/octanove-vocabulary-profile-c1c2-1.0.csv"
+      },
+      "note": "Kept outside a combined public dataset until attribution and share-alike treatment are approved.",
+      "partOfSpeechCounts": {
+        "adjective": 561,
+        "adverb": 273,
+        "conjunction": 1,
+        "noun": 834,
+        "preposition": 5,
+        "verb": 460,
+        "vern": 1
+      },
+      "rows": 2136,
+      "wordSummary": {
+        "duplicateGroups": 163,
+        "duplicateRows": 181,
+        "duplicateSamples": [],
+        "exactDuplicateGroups": 163,
+        "exactDuplicateRows": 181,
+        "missingWordRecords": 0,
+        "multiPosGroups": 118,
+        "normalizationCollisionGroups": 0,
+        "rows": 2136,
+        "uniqueCanonicalWords": 1955
+      }
+    }
+  }
+}

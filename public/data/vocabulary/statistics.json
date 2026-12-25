@@ -1,0 +1,33 @@
+{
+  "canonicalWords": 399996,
+  "databaseBytes": 2127084983,
+  "duplicateNormalizedGroups": 4704,
+  "duplicateNormalizedRecords": 4775,
+  "familyQuality": {
+    "excluded": 0,
+    "needs_review": 2535,
+    "unverified": 355414,
+    "verified": 0
+  },
+  "familyRelationships": 4130696,
+  "jsonFiles": 800,
+  "quality": {
+    "excluded": 533,
+    "needs_review": 12188,
+    "unverified": 387275,
+    "verified": 0
+  },
+  "schemaVersion": 1,
+  "sourceRecords": {
+    "cefrj": 7799,
+    "gamezxzSnapshot": 10674,
+    "linguabaseFamilies": 357949,
+    "linguabaseScores": 399984,
+    "linguabaseVocabulary": 399996,
+    "octanove": 2136,
+    "wordpopStarter": 60
+  },
+  "uniqueExactWords": 399992,
+  "uniqueNormalizedWords": 395221,
+  "wordFamilies": 357949
+}

@@ -7,7 +7,8 @@ import {
   buildCategoryIndex,
   buildCefrIndex,
   buildFamilyIndex,
-  writeSearchIndexes
+  writeSearchIndexes,
+  writeWordToFamilyIndexes
 } from "../src/data/vocabulary/indexes/buildIndexes.js";
 import { familyIdFor, senseIdFor, wordIdFor } from "./lib/vocab/ids.js";
 import {
@@ -486,13 +487,15 @@ export function buildVocabularyDatabase(projectRoot) {
   }
 
   const searchFiles = writeSearchIndexes(databaseRoot, wordIndexEntries);
+  const wordFamilyIndexes = writeWordToFamilyIndexes(databaseRoot, familyIndex.wordToFamilies);
   const alphabetical = buildAlphabeticalIndex(wordIndexEntries);
   writeJson(path.join(databaseRoot, "indexes", "alphabetical.json"), alphabetical, true);
   writeJson(
     path.join(databaseRoot, "indexes", "families.json"),
     {
-      ...familyIndex,
-      familyLocations
+      familyCount: familyIndex.familyCount,
+      familyLocations,
+      wordToFamilies: wordFamilyIndexes.buckets
     }
   );
   writeJson(path.join(databaseRoot, "levels", "cefr.json"), buildCefrIndex(), true);
@@ -671,6 +674,7 @@ export function buildVocabularyDatabase(projectRoot) {
       alphabetical: "indexes/alphabetical.json",
       search: searchFiles,
       families: "indexes/families.json",
+      wordToFamilies: wordFamilyIndexes.files,
       cefr: "levels/cefr.json",
       categories: "categories/index.json",
       legacyIds: "metadata/legacy-id-map.json"

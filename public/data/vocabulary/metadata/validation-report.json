@@ -1,0 +1,19 @@
+{
+  "databaseBytes": 2127084983,
+  "errorCount": 0,
+  "errors": [],
+  "jsonFiles": 800,
+  "loadedFamilies": 357949,
+  "loadedWords": 399996,
+  "ok": true,
+  "publishableSources": [
+    "linguabase-vocabulary-core",
+    "linguabase-scores-labels-core",
+    "linguabase-word-families-core",
+    "wordpop-original"
+  ],
+  "relationshipCount": 4130696,
+  "sourceHashesPresent": 10,
+  "warningCount": 0,
+  "warnings": []
+}

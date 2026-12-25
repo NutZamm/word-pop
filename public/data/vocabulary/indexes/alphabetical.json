@@ -1,0 +1,479 @@
+{
+  "0-9": {
+    "chunks": [
+      "words/0-9/000.json",
+      "words/0-9/001.json"
+    ],
+    "count": 1613,
+    "firstId": "word_0",
+    "lastId": "word_9x3"
+  },
+  "a": {
+    "chunks": [
+      "words/a/000.json",
+      "words/a/001.json",
+      "words/a/002.json",
+      "words/a/003.json",
+      "words/a/004.json",
+      "words/a/005.json",
+      "words/a/006.json",
+      "words/a/007.json",
+      "words/a/008.json",
+      "words/a/009.json",
+      "words/a/010.json",
+      "words/a/011.json",
+      "words/a/012.json"
+    ],
+    "count": 18056,
+    "firstId": "word_A",
+    "lastId": "word_A_2212"
+  },
+  "b": {
+    "chunks": [
+      "words/b/000.json",
+      "words/b/001.json",
+      "words/b/002.json",
+      "words/b/003.json",
+      "words/b/004.json",
+      "words/b/005.json",
+      "words/b/006.json",
+      "words/b/007.json",
+      "words/b/008.json",
+      "words/b/009.json",
+      "words/b/010.json",
+      "words/b/011.json",
+      "words/b/012.json",
+      "words/b/013.json",
+      "words/b/014.json",
+      "words/b/015.json",
+      "words/b/016.json",
+      "words/b/017.json"
+    ],
+    "count": 26879,
+    "firstId": "word_B",
+    "lastId": "word_b_ea_te_noire"
+  },
+  "c": {
+    "chunks": [
+      "words/c/000.json",
+      "words/c/001.json",
+      "words/c/002.json",
+      "words/c/003.json",
+      "words/c/004.json",
+      "words/c/005.json",
+      "words/c/006.json",
+      "words/c/007.json",
+      "words/c/008.json",
+      "words/c/009.json",
+      "words/c/010.json",
+      "words/c/011.json",
+      "words/c/012.json",
+      "words/c/013.json",
+      "words/c/014.json",
+      "words/c/015.json",
+      "words/c/016.json",
+      "words/c/017.json",
+      "words/c/018.json",
+      "words/c/019.json",
+      "words/c/020.json",
+      "words/c/021.json",
+      "words/c/022.json",
+      "words/c/023.json",
+      "words/c/024.json"
+    ],
+    "count": 37290,
+    "firstId": "word_C",
+    "lastId": "word_C_2212"
+  },
+  "d": {
+    "chunks": [
+      "words/d/000.json",
+      "words/d/001.json",
+      "words/d/002.json",
+      "words/d/003.json",
+      "words/d/004.json",
+      "words/d/005.json",
+      "words/d/006.json",
+      "words/d/007.json",
+      "words/d/008.json",
+      "words/d/009.json",
+      "words/d/010.json",
+      "words/d/011.json",
+      "words/d/012.json",
+      "words/d/013.json",
+      "words/d/014.json"
+    ],
+    "count": 21046,
+    "firstId": "word_D",
+    "lastId": "word_D_fc_sseldorf"
+  },
+  "e": {
+    "chunks": [
+      "words/e/000.json",
+      "words/e/001.json",
+      "words/e/002.json",
+      "words/e/003.json",
+      "words/e/004.json",
+      "words/e/005.json",
+      "words/e/006.json",
+      "words/e/007.json",
+      "words/e/008.json"
+    ],
+    "count": 12389,
+    "firstId": "word_E",
+    "lastId": "word_Ezra_Pound"
+  },
+  "f": {
+    "chunks": [
+      "words/f/000.json",
+      "words/f/001.json",
+      "words/f/002.json",
+      "words/f/003.json",
+      "words/f/004.json",
+      "words/f/005.json",
+      "words/f/006.json",
+      "words/f/007.json",
+      "words/f/008.json",
+      "words/f/009.json",
+      "words/f/010.json",
+      "words/f/011.json",
+      "words/f/012.json",
+      "words/f/013.json",
+      "words/f/014.json"
+    ],
+    "count": 21344,
+    "firstId": "word_F",
+    "lastId": "word_f_2014_k"
+  },
+  "g": {
+    "chunks": [
+      "words/g/000.json",
+      "words/g/001.json",
+      "words/g/002.json",
+      "words/g/003.json",
+      "words/g/004.json",
+      "words/g/005.json",
+      "words/g/006.json",
+      "words/g/007.json",
+      "words/g/008.json",
+      "words/g/009.json",
+      "words/g/010.json"
+    ],
+    "count": 15730,
+    "firstId": "word_G",
+    "lastId": "word_G_f6_del_numbering"
+  },
+  "h": {
+    "chunks": [
+      "words/h/000.json",
+      "words/h/001.json",
+      "words/h/002.json",
+      "words/h/003.json",
+      "words/h/004.json",
+      "words/h/005.json",
+      "words/h/006.json",
+      "words/h/007.json",
+      "words/h/008.json",
+      "words/h/009.json",
+      "words/h/010.json",
+      "words/h/011.json"
+    ],
+    "count": 17604,
+    "firstId": "word_H",
+    "lastId": "word_H_fc_ckel_27_s_rule"
+  },
+  "i": {
+    "chunks": [
+      "words/i/000.json",
+      "words/i/001.json",
+      "words/i/002.json",
+      "words/i/003.json",
+      "words/i/004.json",
+      "words/i/005.json",
+      "words/i/006.json"
+    ],
+    "count": 10415,
+    "firstId": "word_I",
+    "lastId": "word_Izzy"
+  },
+  "j": {
+    "chunks": [
+      "words/j/000.json",
+      "words/j/001.json",
+      "words/j/002.json"
+    ],
+    "count": 3826,
+    "firstId": "word_J",
+    "lastId": "word_j_f6_kulhlaup"
+  },
+  "k": {
+    "chunks": [
+      "words/k/000.json",
+      "words/k/001.json",
+      "words/k/002.json"
+    ],
+    "count": 4164,
+    "firstId": "word_K",
+    "lastId": "word_K_2013_12_education"
+  },
+  "l": {
+    "chunks": [
+      "words/l/000.json",
+      "words/l/001.json",
+      "words/l/002.json",
+      "words/l/003.json",
+      "words/l/004.json",
+      "words/l/005.json",
+      "words/l/006.json",
+      "words/l/007.json",
+      "words/l/008.json",
+      "words/l/009.json",
+      "words/l/010.json"
+    ],
+    "count": 15246,
+    "firstId": "word_L",
+    "lastId": "word_l_f6_yly"
+  },
+  "m": {
+    "chunks": [
+      "words/m/000.json",
+      "words/m/001.json",
+      "words/m/002.json",
+      "words/m/003.json",
+      "words/m/004.json",
+      "words/m/005.json",
+      "words/m/006.json",
+      "words/m/007.json",
+      "words/m/008.json",
+      "words/m/009.json",
+      "words/m/010.json",
+      "words/m/011.json",
+      "words/m/012.json",
+      "words/m/013.json",
+      "words/m/014.json"
+    ],
+    "count": 21712,
+    "firstId": "word_M",
+    "lastId": "word_M_101_ori"
+  },
+  "n": {
+    "chunks": [
+      "words/n/000.json",
+      "words/n/001.json",
+      "words/n/002.json",
+      "words/n/003.json",
+      "words/n/004.json",
+      "words/n/005.json",
+      "words/n/006.json"
+    ],
+    "count": 10239,
+    "firstId": "word_N",
+    "lastId": "word_N_fc_rburgring"
+  },
+  "o": {
+    "chunks": [
+      "words/o/000.json",
+      "words/o/001.json",
+      "words/o/002.json",
+      "words/o/003.json",
+      "words/o/004.json",
+      "words/o/005.json",
+      "words/o/006.json"
+    ],
+    "count": 9548,
+    "firstId": "word_O",
+    "lastId": "word_Ozzy_Osbourne"
+  },
+  "other": {
+    "chunks": [
+      "words/other/000.json"
+    ],
+    "count": 71,
+    "firstId": "word_23_MeToo",
+    "lastId": "word_1f62d"
+  },
+  "p": {
+    "chunks": [
+      "words/p/000.json",
+      "words/p/001.json",
+      "words/p/002.json",
+      "words/p/003.json",
+      "words/p/004.json",
+      "words/p/005.json",
+      "words/p/006.json",
+      "words/p/007.json",
+      "words/p/008.json",
+      "words/p/009.json",
+      "words/p/010.json",
+      "words/p/011.json",
+      "words/p/012.json",
+      "words/p/013.json",
+      "words/p/014.json",
+      "words/p/015.json",
+      "words/p/016.json",
+      "words/p/017.json",
+      "words/p/018.json",
+      "words/p/019.json"
+    ],
+    "count": 29328,
+    "firstId": "word_P",
+    "lastId": "word_p_16b_r_101_kau"
+  },
+  "q": {
+    "chunks": [
+      "words/q/000.json"
+    ],
+    "count": 1349,
+    "firstId": "word_Q",
+    "lastId": "word_QWERTY_keyboard"
+  },
+  "r": {
+    "chunks": [
+      "words/r/000.json",
+      "words/r/001.json",
+      "words/r/002.json",
+      "words/r/003.json",
+      "words/r/004.json",
+      "words/r/005.json",
+      "words/r/006.json",
+      "words/r/007.json",
+      "words/r/008.json",
+      "words/r/009.json",
+      "words/r/010.json",
+      "words/r/011.json",
+      "words/r/012.json",
+      "words/r/013.json"
+    ],
+    "count": 20789,
+    "firstId": "word_R",
+    "lastId": "word_R_f6_ntgen"
+  },
+  "s": {
+    "chunks": [
+      "words/s/000.json",
+      "words/s/001.json",
+      "words/s/002.json",
+      "words/s/003.json",
+      "words/s/004.json",
+      "words/s/005.json",
+      "words/s/006.json",
+      "words/s/007.json",
+      "words/s/008.json",
+      "words/s/009.json",
+      "words/s/010.json",
+      "words/s/011.json",
+      "words/s/012.json",
+      "words/s/013.json",
+      "words/s/014.json",
+      "words/s/015.json",
+      "words/s/016.json",
+      "words/s/017.json",
+      "words/s/018.json",
+      "words/s/019.json",
+      "words/s/020.json",
+      "words/s/021.json",
+      "words/s/022.json",
+      "words/s/023.json",
+      "words/s/024.json",
+      "words/s/025.json",
+      "words/s/026.json",
+      "words/s/027.json",
+      "words/s/028.json",
+      "words/s/029.json",
+      "words/s/030.json",
+      "words/s/031.json"
+    ],
+    "count": 46761,
+    "firstId": "word_S",
+    "lastId": "word_s_e9_ances"
+  },
+  "t": {
+    "chunks": [
+      "words/t/000.json",
+      "words/t/001.json",
+      "words/t/002.json",
+      "words/t/003.json",
+      "words/t/004.json",
+      "words/t/005.json",
+      "words/t/006.json",
+      "words/t/007.json",
+      "words/t/008.json",
+      "words/t/009.json",
+      "words/t/010.json",
+      "words/t/011.json",
+      "words/t/012.json",
+      "words/t/013.json",
+      "words/t/014.json",
+      "words/t/015.json"
+    ],
+    "count": 23775,
+    "firstId": "word_T",
+    "lastId": "word_t_16b_puna"
+  },
+  "u": {
+    "chunks": [
+      "words/u/000.json",
+      "words/u/001.json",
+      "words/u/002.json",
+      "words/u/003.json",
+      "words/u/004.json",
+      "words/u/005.json"
+    ],
+    "count": 8217,
+    "firstId": "word_U",
+    "lastId": "word_Uzis"
+  },
+  "v": {
+    "chunks": [
+      "words/v/000.json",
+      "words/v/001.json",
+      "words/v/002.json",
+      "words/v/003.json"
+    ],
+    "count": 5265,
+    "firstId": "word_V",
+    "lastId": "word_v_e9_rit_e9"
+  },
+  "w": {
+    "chunks": [
+      "words/w/000.json",
+      "words/w/001.json",
+      "words/w/002.json",
+      "words/w/003.json",
+      "words/w/004.json",
+      "words/w/005.json",
+      "words/w/006.json",
+      "words/w/007.json",
+      "words/w/008.json",
+      "words/w/009.json"
+    ],
+    "count": 14868,
+    "firstId": "word_W",
+    "lastId": "word_wyverns"
+  },
+  "x": {
+    "chunks": [
+      "words/x/000.json"
+    ],
+    "count": 158,
+    "firstId": "word_x",
+    "lastId": "word_XYZ"
+  },
+  "y": {
+    "chunks": [
+      "words/y/000.json",
+      "words/y/001.json"
+    ],
+    "count": 1569,
+    "firstId": "word_Y",
+    "lastId": "word_YWCAs"
+  },
+  "z": {
+    "chunks": [
+      "words/z/000.json"
+    ],
+    "count": 745,
+    "firstId": "word_Z",
+    "lastId": "word_Z_fc_rich"
+  }
+}
