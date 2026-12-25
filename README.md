@@ -30,6 +30,8 @@
 - `src/styles/legacy.css` — สี ฟอนต์ การ์ด motion และ responsive layout ของ Word Pop!
 - `public/legacy/` — markup และ game engine เดิมที่เก็บไว้เป็น compatibility layer
 - `scripts/wordFamilyCatalog.js` — ตรวจและกรองข้อมูล Linguabase ในขั้น build
+- `scripts/buildVocabularyDatabase.js` — สร้างฐานข้อมูลคำศัพท์กลางแบบ chunk โดยยังไม่เชื่อมกับหน้าเว็บ
+- `docs/VOCABULARY_DATABASE.md` — โครงสร้าง สิทธิ์ข้อมูล และวิธีสร้างฐานข้อมูลกลาง
 - `data_sources/linguabase/` — อินพุต Linguabase CC0 ที่ต้องมีสำหรับ dev/build
 - `data_sources/cefr-j/` — ไฟล์อ้างอิงที่ยังไม่ถูกใช้หรือเผยแพร่ในแอป
 - `migration-backup/` — snapshot ของไฟล์ก่อน migration

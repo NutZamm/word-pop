@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { gunzipSync } from "node:zlib";
 
@@ -758,4 +759,13 @@ export function buildVocabularyAuditReport(projectRoot) {
       stableIdRecommendation: "Use a canonical lemma ID with sense IDs beneath it; retain legacy word IDs in an alias map for saved progress."
     }
   };
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  const projectRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const report = buildVocabularyAuditReport(projectRoot);
+  process.stdout.write(JSON.stringify({ ...report, generatedAt: null, deterministic: true }, null, 2) + "\n");
 }

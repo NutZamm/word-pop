@@ -1,0 +1,53 @@
+{
+  "cefrj": {
+    "available": true,
+    "decision": "kept_out_of_public_database",
+    "licenseStatus": "needs_review_before_redistribution",
+    "mergedIntoPublicDatabase": false,
+    "overlapWithLinguabase": 6693,
+    "rows": 7799,
+    "unique": 6863
+  },
+  "extraLearningIdsMissingFromStarter": [
+    "comprehensive",
+    "crucial",
+    "diverse",
+    "efficient",
+    "flexible",
+    "ambiguous",
+    "coherent",
+    "resilient",
+    "scrutinize",
+    "ubiquitous",
+    "unprecedented",
+    "meticulous",
+    "diligent",
+    "fastidious",
+    "gregarious",
+    "magnanimous",
+    "tenacious"
+  ],
+  "octanove": {
+    "attributionRequired": true,
+    "available": true,
+    "decision": "kept_out_of_public_database",
+    "licenseStatus": "CC-BY-SA-4.0",
+    "mergedIntoPublicDatabase": false,
+    "overlapWithLinguabase": 1882,
+    "rows": 2136,
+    "shareAlikeWouldApplyToAdaptedDatabase": true,
+    "unique": 1955
+  },
+  "snapshot": {
+    "decision": "kept_out_of_public_database",
+    "licenseStatus": "unresolved",
+    "mergedIntoPublicDatabase": false,
+    "overlapWithLinguabase": 10403,
+    "rows": 10674,
+    "unique": 10674
+  },
+  "tgat1": {
+    "decision": "left_empty",
+    "tagsCreated": 0
+  }
+}

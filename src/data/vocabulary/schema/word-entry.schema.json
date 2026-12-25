@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://word-pop.local/schema/word-entry.schema.json",
+  "title": "WordPopCanonicalWordEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "word",
+    "lemma",
+    "normalized",
+    "pronunciation",
+    "partOfSpeech",
+    "meanings",
+    "senses",
+    "examples",
+    "wordFamily",
+    "cefr",
+    "categories",
+    "synonyms",
+    "relatedWords",
+    "tags",
+    "sources",
+    "legacyIds",
+    "quality"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^word_[A-Za-z0-9._-]+$" },
+    "word": { "type": "string", "minLength": 1 },
+    "lemma": { "type": ["string", "null"] },
+    "lemmaStatus": { "type": "string" },
+    "normalized": { "type": "string", "minLength": 1 },
+    "surfaceForms": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "pronunciation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ipa"],
+      "properties": {
+        "ipa": { "type": ["string", "null"] },
+        "thai": { "type": ["string", "null"] }
+      }
+    },
+    "partOfSpeech": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "meanings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/meaning" }
+    },
+    "senses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sense" }
+    },
+    "examples": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/example" }
+    },
+    "wordFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["familyId", "familyIds", "members"],
+      "properties": {
+        "familyId": { "type": ["string", "null"] },
+        "familyIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "members": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "cefr": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cefr" }
+    },
+    "categories": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "synonyms": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "relatedWords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sourceRef" }
+    },
+    "legacyIds": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "linguabase": {
+      "type": ["object", "null"]
+    },
+    "quality": { "$ref": "#/$defs/quality" }
+  },
+  "$defs": {
+    "meaning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "text", "sourceId"],
+      "properties": {
+        "language": { "type": "string" },
+        "text": { "type": "string" },
+        "sourceId": { "type": "string" }
+      }
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "meanings", "examples", "partOfSpeech", "sourceId"],
+      "properties": {
+        "id": { "type": "string" },
+        "meanings": { "type": "array" },
+        "examples": { "type": "array" },
+        "partOfSpeech": { "type": "array", "items": { "type": "string" } },
+        "sourceId": { "type": "string" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "sourceId"],
+      "properties": {
+        "en": { "type": "string" },
+        "th": { "type": ["string", "null"] },
+        "sourceId": { "type": "string" }
+      }
+    },
+    "cefr": {
+      "type": "object",
+      "required": ["level", "sourceId"],
+      "properties": {
+        "level": { "type": "string" },
+        "sourceId": { "type": "string" }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fields"],
+      "properties": {
+        "id": { "type": "string" },
+        "fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "needsReview", "flags"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["verified", "unverified", "needs_review", "excluded"]
+        },
+        "needsReview": { "type": "boolean" },
+        "flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
