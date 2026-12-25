@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://word-pop.local/schema/word-family.schema.json",
+  "title": "WordPopWordFamily",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "headword",
+    "headwordId",
+    "members",
+    "inflections",
+    "derivatives",
+    "relationships",
+    "source",
+    "verificationStatus",
+    "quality"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^family_[A-Za-z0-9._-]+$" },
+    "headword": { "type": "string", "minLength": 1 },
+    "headwordId": { "type": ["string", "null"] },
+    "members": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/member" }
+    },
+    "inflections": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "derivatives": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "license", "relationshipKind"],
+      "properties": {
+        "id": { "type": "string" },
+        "license": { "type": "string" },
+        "relationshipKind": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "verificationStatus": {
+      "type": "string",
+      "enum": ["verified", "unverified", "needs_review", "excluded"]
+    },
+    "quality": {
+      "type": "object",
+      "required": ["status", "needsReview", "flags"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["verified", "unverified", "needs_review", "excluded"]
+        },
+        "needsReview": { "type": "boolean" },
+        "flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "wordId", "role"],
+      "properties": {
+        "word": { "type": "string" },
+        "wordId": { "type": ["string", "null"] },
+        "role": { "type": "string" },
+        "morphType": { "type": ["string", "null"] }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromId", "toId", "toWord", "type", "verificationStatus"],
+      "properties": {
+        "fromId": { "type": ["string", "null"] },
+        "toId": { "type": ["string", "null"] },
+        "toWord": { "type": "string" },
+        "type": { "type": "string" },
+        "verificationStatus": { "type": "string" }
+      }
+    }
+  }
+}

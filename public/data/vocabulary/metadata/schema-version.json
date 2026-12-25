@@ -1,0 +1,5 @@
+{
+  "familySchema": "src/data/vocabulary/schema/word-family.schema.json",
+  "schemaVersion": 1,
+  "wordSchema": "src/data/vocabulary/schema/word-entry.schema.json"
+}

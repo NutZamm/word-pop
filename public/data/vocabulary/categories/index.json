@@ -1,0 +1,78 @@
+{
+  "categories": {
+    "basics": [
+      "word_brave",
+      "word_careful",
+      "word_curious",
+      "word_gentle",
+      "word_honest",
+      "word_polite",
+      "word_proud",
+      "word_quiet",
+      "word_simple",
+      "word_useful"
+    ],
+    "emotions": [
+      "word_anxious",
+      "word_confident",
+      "word_disappointed",
+      "word_embarrassed",
+      "word_frustrated",
+      "word_grateful",
+      "word_jealous",
+      "word_lonely",
+      "word_nervous",
+      "word_relieved"
+    ],
+    "food": [
+      "word_appetizer",
+      "word_bitter",
+      "word_crispy",
+      "word_delicious",
+      "word_ingredient",
+      "word_leftovers",
+      "word_recipe",
+      "word_savory",
+      "word_spicy",
+      "word_starving"
+    ],
+    "nature": [
+      "word_breeze",
+      "word_drought",
+      "word_earthquake",
+      "word_forest",
+      "word_harvest",
+      "word_island",
+      "word_meadow",
+      "word_rainfall",
+      "word_sunrise",
+      "word_wildlife"
+    ],
+    "travel": [
+      "word_delay",
+      "word_departure",
+      "word_destination",
+      "word_journey",
+      "word_luggage",
+      "word_passenger",
+      "word_passport",
+      "word_platform",
+      "word_route",
+      "word_souvenir"
+    ],
+    "work": [
+      "word_colleague",
+      "word_deadline",
+      "word_interview",
+      "word_meeting",
+      "word_overtime",
+      "word_promote",
+      "word_remote",
+      "word_salary",
+      "word_schedule",
+      "word_task"
+    ]
+  },
+  "note": "Only Word Pop starter categories are published. Linguabase does not supply learner categories.",
+  "source": "wordpop-original"
+}
